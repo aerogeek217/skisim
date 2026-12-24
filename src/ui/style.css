@@ -108,3 +108,4 @@
 html:not(.rd) .tBar,html.rd .tJump,html.rd .tSlow{display:none}
 .tc .ride{bottom:auto;top:calc(var(--u)*84);right:calc(var(--u)*26)}
 @media (max-aspect-ratio:1/1){.tc .card{bottom:auto;top:calc(var(--u)*150)}.tc .prompt{bottom:calc(var(--u)*300)}.tc .say{bottom:calc(var(--u)*370)}.tc .run{top:calc(var(--u)*84)}}
+.sorry.small{top:calc(var(--u)*30);transform:translateX(-50%);font-size:calc(var(--u)*16);padding:1em 1.4em;max-width:34em}

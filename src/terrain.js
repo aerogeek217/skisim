@@ -3,12 +3,11 @@ import * as THREE from 'three';
 import { U, HEIGHT, NOISE, ATMO, SHADOW, mat, blit, quadMat } from './shaders.js';
 import { DET_M, MOGUL_H, ROLL_H } from './mountain.js';
 
-const MASKS = /* glsl */`uniform sampler2D tM1,tM2,tMM,tMF,tDet;
+const MASKS = /* glsl */`uniform sampler2D tDet; uniform highp sampler2DArray tMN,tMC;
 #define DM ${DET_M.toFixed(1)}
-vec4 mask1(vec2 p){vec2 u=(p-uNB.xy)/(vec2(textureSize(tHN,0))*uNB.z);return texture(tM1,u)*step(0.,min(min(u.x,u.y),min(1.-u.x,1.-u.y)));}
-vec4 mask2(vec2 p){vec2 u=(p-uNB.xy)/(vec2(textureSize(tHN,0))*uNB.z);return texture(tM2,u);}`;
-export const TRACK = /* glsl */`uniform sampler2D tTk0,tTk1; uniform vec4 uTk0,uTk1;
-float tk(sampler2D t,vec4 b,vec2 p){vec2 u=(p-b.xy)*b.z+.5;vec2 a=min(u,1.-u);float e=smoothstep(0.,.04,min(a.x,a.y));vec2 v=texture(t,u).rg;return (v.r-v.g)*e;}`;
+vec4 mask1(vec2 p){vec2 u=(p-uNB.xy)/(vec2(textureSize(tHN,0))*uNB.z);return texture(tMN,vec3(u,0.))*step(0.,min(min(u.x,u.y),min(1.-u.x,1.-u.y)));}`;
+export const TRACK = /* glsl */`uniform highp sampler2DArray tTk; uniform vec4 uTk0,uTk1;
+float tk(float t,vec4 b,vec2 p){vec2 u=(p-b.xy)*b.z+.5;vec2 a=min(u,1.-u);float e=smoothstep(0.,.04,min(a.x,a.y));vec2 v=texture(tTk,vec3(u,t)).rg;return (v.r-v.g)*e;}`;
 const SNOW = /* glsl */`
 // Sparkle: each tiny cell of snow holds one crystal facing its own way. Cell size follows pixel size, so it never crawls.
 float glint(vec2 p,vec3 H,vec3 n,float px,float dens){float s=0.;float l=log2(max(px*3.2,.004));float l0=floor(l),f=l-l0;
@@ -19,29 +18,31 @@ float glint(vec2 p,vec3 H,vec3 n,float px,float dens){float s=0.;float l=log2(ma
 export class Terrain {
   constructor(renderer, scene, mt, quality) {
     this.r = renderer; this.m = mt; const T = mt.makeTextures(); this.tex = T;
-    const N = mt.N, M = mt.M, F = mt.F; U.tHN.value = T.hN; U.tHM.value = T.hM; U.tHF.value = T.hF; U.tDet.value = T.det; U.tM1.value = T.m1; U.tM2.value = T.m2; U.tMM.value = T.mm; U.tMF.value = T.mf;
+    const N = mt.N, M = mt.M, F = mt.F; U.tHN.value = T.hN; U.tHM.value = T.hM; U.tHF.value = T.hF; U.tDet.value = T.det; U.tMN.value = T.mn; U.tMC.value = T.mc;
     U.uNB.value.set(N.x, N.z, N.r, 0); U.uMB.value.set(M.x, M.z, M.r, 0); U.uFB.value.set(F.x, F.z, F.r, 0);
     U.uNB2.value.set(N.x, N.z, N.w * N.r, N.h * N.r); U.uMB2.value.set(M.x, M.z, M.w * M.r, M.h * M.r); U.uFB2.value.set(F.x, F.z, F.w * F.r, F.h * F.r);
     // slopes from heights
-    const slope = (G, tex) => { const t = new THREE.WebGLRenderTarget(G.w, G.h, { type: THREE.HalfFloatType, format: THREE.RGFormat, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false, anisotropy: 8 }); blit(renderer, quadMat(`uniform highp sampler2D t;uniform float r;out vec4 o;void main(){ivec2 p=ivec2(gl_FragCoord.xy),s=textureSize(t,0)-1;
+    const slope = (G, tex, G2, tex2) => { const t = new THREE.WebGLRenderTarget(G.w, G.h, { type: THREE.HalfFloatType, format: tex2 ? THREE.RGBAFormat : THREE.RGFormat, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false, anisotropy: 8 }); blit(renderer, quadMat(`uniform highp sampler2D t,t2;uniform vec2 r;out vec4 o;
       #define H(a,b) texelFetch(t,clamp(p+ivec2(a,b),ivec2(0),s),0).r
-      float gx=(H(1,-1)+2.*H(1,0)+H(1,1)-H(-1,-1)-2.*H(-1,0)-H(-1,1))/(8.*r),gz=(H(-1,1)+2.*H(0,1)+H(1,1)-H(-1,-1)-2.*H(0,-1)-H(1,-1))/(8.*r);o=vec4(gx,gz,0.,1.);}`, { t: { value: tex }, r: { value: G.r } }), t); return t.texture; };
-    this.sN = slope(N, T.hN); this.sM = slope(M, T.hM); this.sF = slope(F, T.hF);
+      vec2 sl(highp sampler2D t,float r){ivec2 p=ivec2(gl_FragCoord.xy),s=textureSize(t,0)-1;float gx=(H(1,-1)+2.*H(1,0)+H(1,1)-H(-1,-1)-2.*H(-1,0)-H(-1,1))/(8.*r),gz=(H(-1,1)+2.*H(0,1)+H(1,1)-H(-1,-1)-2.*H(0,-1)-H(1,-1))/(8.*r);return vec2(gx,gz);}
+      void main(){o=vec4(sl(t,r.x),${tex2 ? 'sl(t2,r.y)' : '0.,1.'});}`, { t: { value: tex }, t2: { value: tex2 || null }, r: { value: new THREE.Vector2(G.r, G2 ? G2.r : 1) } }), t); return t.texture; };
+    this.sN = slope(N, T.hN); this.sC = slope(M, T.hM, F, T.hF);
     // long shadows, marched across the real heights toward the sun
     const st = (w, h, f) => new THREE.WebGLRenderTarget(w, h, { format: THREE.RGFormat, type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
-    this.ts = [st(N.w / 2, N.h / 2), st(768, 768), st(768, 768)]; U.tTSN.value = this.ts[0].texture; U.tTSM.value = this.ts[1].texture; U.tTSF.value = this.ts[2].texture;
-    this.shMat = quadMat(HEIGHT + `in vec2 vUv;out vec4 o;uniform vec4 uBox;uniform float uT0,uCan;uniform vec3 uD;uniform sampler2D tM2;
-     float can(vec2 p){vec2 u=(p-uNB.xy)/(vec2(textureSize(tHN,0))*uNB.z);if(min(min(u.x,u.y),min(1.-u.x,1.-u.y))<0.)return 0.;return texture(tM2,u).r;}
-     void main(){vec2 p=uBox.xy+vUv*uBox.zw;float h=groundH(p,0.)+.8;float a=1.,b=1.;if(uD.y<-.06){o=vec4(0.);return;}float t=uT0*(1.+fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)*.08);
+    this.ts = [st(N.w / 2, N.h / 2), st(768, 768)]; U.tTSN.value = this.ts[0].texture; U.tTSC.value = this.ts[1].texture; // the second holds the middle distance in red and the far mountains in green
+    this.shMat = quadMat(HEIGHT + `in vec2 vUv;out vec4 o;uniform vec4 uBox,uBox2;uniform vec2 uT0;uniform float uCan;uniform vec3 uD;uniform highp sampler2DArray tMN;
+     float can(vec2 p){vec2 u=(p-uNB.xy)/(vec2(textureSize(tHN,0))*uNB.z);if(min(min(u.x,u.y),min(1.-u.x,1.-u.y))<0.)return 0.;return texture(tMN,vec3(u,1.)).r;}
+     vec2 march(vec2 p,float t0){float h=groundH(p,0.)+.8;float a=1.,b=1.;if(uD.y<-.06)return vec2(0.);float t=t0*(1.+fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)*.08);
       for(int i=0;i<78;i++){vec2 q=p+uD.xz*t;float y=h+uD.y*t+t*t*7.8e-8;if(y>4420.)break;float g=groundH(q,0.);float w=1./(t*.011+.9);a=min(a,(y-g)*w+.5);if(uCan>.5){float c=can(q);b=min(b,(y-g-c*13.*smoothstep(.12,.6,c))*w*.8+.5);}if(a<=0.)break;t*=1.105;}
-      a=clamp(a,0.,1.);o=vec4(a,min(a,clamp(b,0.,1.)),0.,1.);}`, { tHN: U.tHN, tHM: U.tHM, tHF: U.tHF, uNB: U.uNB, uMB: U.uMB, uFB: U.uFB, tM2: U.tM2, uBox: { value: new THREE.Vector4() }, uT0: { value: 6 }, uCan: { value: 1 }, uD: U.uLDir });
+      a=clamp(a,0.,1.);return vec2(a,min(a,clamp(b,0.,1.)));}
+     void main(){vec2 a=march(uBox.xy+vUv*uBox.zw,uT0.x);if(uCan<.5)a.y=march(uBox2.xy+vUv*uBox2.zw,uT0.y).x;o=vec4(a,0.,1.);}`, { tHN: U.tHN, tHM: U.tHM, tHF: U.tHF, uNB: U.uNB, uMB: U.uMB, uFB: U.uFB, tMN: U.tMN, uBox: { value: new THREE.Vector4() }, uBox2: { value: new THREE.Vector4() }, uT0: { value: new THREE.Vector2(6, 160) }, uCan: { value: 1 }, uD: U.uLDir });
     this.boxes = [U.uNB2, U.uMB2, U.uFB2]; this.shq = [];
     // geometry
     const n = this.n = quality.grid, pos = [], idx = []; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) pos.push(i, 0, j);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; if ((i + j) & 1) idx.push(a, c, b, b, c, d); else idx.push(a, c, d, a, d, b); }
     const g = this.geo = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); this.max = 900; this.ia = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 4), 4); this.ia.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iN', this.ia);
     this.K = quality.lod; this.leaf = 24; this.levels = 12;
-    this.tk = { tTk0: { value: null }, tTk1: { value: null }, uTk0: { value: new THREE.Vector4(0, 0, 1e-6, 0) }, uTk1: { value: new THREE.Vector4(0, 0, 1e-6, 0) } };
+    this.tk = { tTk: { value: null }, uTk0: { value: new THREE.Vector4(0, 0, 1e-6, 0) }, uTk1: { value: new THREE.Vector4(0, 0, 1e-6, 0) } };
     const VS = (depth) => HEIGHT + MASKS + `
      in vec4 iN;uniform vec3 uCam;uniform float uK,uN,uAGL;${depth ? '' : 'out vec3 vP;out float vD;'}
      void main(){vec2 w=iN.xy+position.xz/uN*iN.z;float q=iN.z/uN;float d=length(vec3(w.x-uCam.x,uAGL,w.y-uCam.z));float R=iN.z*uK;float mo=clamp((d-R*.62)/(R*.33),0.,1.);
@@ -49,23 +50,23 @@ export class Terrain {
       float fine=q<3.5?1.-smoothstep(160.,300.,d):0.;float h=groundH(w,fine);
       if(d<420.&&edgeD(tHN,uNB,w)>0.){vec4 a=mask1(w);vec4 e=texture(tDet,w/DM);float f=1.-smoothstep(260.,420.,d);h+=f*(e.g*${ROLL_H}*(1.-a.r*.93)+e.r*${MOGUL_H}*a.g);}
       vec3 P=vec3(w.x,h,w.y);${depth ? 'gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);' : 'vP=P;vD=d;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(P-uCam),1.);'}}`;
-    const un = Object.assign({ uK: { value: this.K }, uN: { value: n }, tSN: { value: this.sN }, tSM: { value: this.sM }, tSF: { value: this.sF }, tSd: { value: T.sd }, tRoad: { value: T.road }, uTreeFar: { value: 3500 } }, this.tk);
+    const un = Object.assign({ uK: { value: this.K }, uN: { value: n }, tSN: { value: this.sN }, tSC: { value: this.sC }, tSd: { value: T.sd }, tRoad: { value: T.road }, uTreeFar: { value: 3500 } }, this.tk);
     this.mat = mat({ uniforms: un, vs: VS(false), fs: `precision highp sampler2DShadow;` + NOISE + ATMO + HEIGHT + SHADOW + MASKS + TRACK + SNOW + `
-     in vec3 vP;in float vD;out vec4 o;uniform sampler2D tSN,tSM,tSF,tSd,tRoad;uniform float uTreeSnow,uFresh,uTreeFar,uGust;uniform vec3 uWind;
+     in vec3 vP;in float vD;out vec4 o;uniform sampler2D tSN,tSC,tSd,tRoad;float inside(vec4 b,vec2 p){vec2 a=min(p-b.xy,b.xy+b.zw-p);return min(a.x,a.y);}uniform float uTreeSnow,uFresh,uTreeFar,uGust;uniform vec3 uWind;
      vec2 dGrad(vec2 p,float s,vec4 m){vec2 u=p/s;float e=1./512.;vec4 a=texture(tDet,u+vec2(e,0)),b=texture(tDet,u-vec2(e,0)),c=texture(tDet,u+vec2(0,e)),d=texture(tDet,u-vec2(0,e));return vec2(dot(a-b,m),dot(c-d,m))/(2.*s*e);}
      void main(){vec3 P=vP;vec2 p=P.xz;vec3 Vv=uCam-P;float D=length(Vv);vec3 V=Vv/D;float px=D*.0012;
-      vec2 uv=(p-uNB2.xy)/uNB2.zw;float nw=smoothstep(0.,160.,edgeD(tHN,uNB,p));vec2 um=(p-uMB2.xy)/uMB2.zw,uf=(p-uFB2.xy)/uFB2.zw;float mw=smoothstep(0.,900.,edgeD(tHM,uMB,p));
+      vec2 uv=(p-uNB2.xy)/uNB2.zw;float nw=smoothstep(0.,160.,inside(uNB2,p));vec2 um=(p-uMB2.xy)/uMB2.zw,uf=(p-uFB2.xy)/uFB2.zw;float mw=smoothstep(0.,900.,inside(uMB2,p));
       vec2 s=vec2(0);vec4 m1=vec4(0),m2=vec4(0);float road=0.,tree=0.,sky=1.,rock=0.;vec2 wob=vec2(vn(p*.21),vn(p*.21+31.))-.5;
-      if(nw<1.){vec2 a=texture(tSM,um).rg,b=texture(tSF,uf).rg;s=mix(b,a,mw);vec3 c=texture(tMM,um+wob*.0009).rgb,d=texture(tMF,uf+wob*.0006).rgb;c=mix(d,c,mw);tree=c.r;sky=c.g;rock=c.b;}
-      if(nw>0.){vec2 a=texture(tSN,uv).rg;s=mix(s,a,nw);m1=texture(tM1,uv+wob*vec2(5.)/uNB2.zw)*nw;m2=texture(tM2,uv);road=texture(tRoad,uv).r*nw;tree=mix(tree,m2.r,nw);sky=mix(sky,m2.g,nw);rock=mix(rock,m1.b,nw);m1.r=texture(tM1,uv).r*nw;}
+      if(nw<1.){vec2 a=texture(tSC,um).rg,b=texture(tSC,uf).ba;s=mix(b,a,mw);vec3 c=texture(tMC,vec3(um+wob*.0009,0.)).rgb,d=texture(tMC,vec3(uf+wob*.0006,1.)).rgb;c=mix(d,c,mw);tree=c.r;sky=c.g;rock=c.b;}
+      if(nw>0.){vec2 a=texture(tSN,uv).rg;s=mix(s,a,nw);m1=texture(tMN,vec3(uv+wob*vec2(5.)/uNB2.zw,0.))*nw;m2=texture(tMN,vec3(uv,1.));road=texture(tRoad,uv).r*nw;tree=mix(tree,m2.r,nw);sky=mix(sky,m2.g,nw);rock=mix(rock,m1.b,nw);m1.r=texture(tMN,vec3(uv,0.)).r*nw;}
       float groom=smoothstep(.25,.75,m1.r+(vn(p*.35)-.5)*.35),mog=m1.g,wind=m1.a;if(nw<1.)wind=mix(smoothstep(3450.,3650.,P.y),wind,nw);
       vec2 s0=s;float nf=1.-smoothstep(120.,420.,D);
       if(nf>0.){s+=nf*dGrad(p,DM,vec4(${MOGUL_H}*mog,${ROLL_H}*(1.-groom*.93)*nw,.09*wind*(1.-groom),0.));}
       // mid-distance texture so wide slopes never look flat
       float mfl=(1.-smoothstep(900.,5200.,D))*(1.-groom);s+=mfl*dGrad(p+wob*3.,310.,vec4(0.,1.9,3.2*wind,0.))*(.5+.5*wind);
       float cl=1.-smoothstep(7.,34.,D);if(cl>0.){s+=cl*dGrad(p,9.1,vec4(0.,.011*(1.-groom*.6),.012*wind*(1.-groom),.0042*(1.-.5*groom)));}
-      float trk=0.,trd=0.;{float e0=.03;vec2 a=vec2(tk(tTk0,uTk0,p+vec2(e0,0.))-tk(tTk0,uTk0,p-vec2(e0,0.)),tk(tTk0,uTk0,p+vec2(0.,e0))-tk(tTk0,uTk0,p-vec2(0.,e0)))/(2.*e0);float w0=1.-smoothstep(10.,24.,D);
-       float e1=.4;vec2 b=vec2(tk(tTk1,uTk1,p+vec2(e1,0.))-tk(tTk1,uTk1,p-vec2(e1,0.)),tk(tTk1,uTk1,p+vec2(0.,e1))-tk(tTk1,uTk1,p-vec2(0.,e1)))/(2.*e1);trd=tk(tTk0,uTk0,p);float t1=tk(tTk1,uTk1,p);s+=a*w0*.9+b*(1.-w0)*1.3;trk=mix(t1,trd,w0);}
+      float trk=0.,trd=0.;{float e0=.03;vec2 a=vec2(tk(0.,uTk0,p+vec2(e0,0.))-tk(0.,uTk0,p-vec2(e0,0.)),tk(0.,uTk0,p+vec2(0.,e0))-tk(0.,uTk0,p-vec2(0.,e0)))/(2.*e0);float w0=1.-smoothstep(10.,24.,D);
+       float e1=.4;vec2 b=vec2(tk(1.,uTk1,p+vec2(e1,0.))-tk(1.,uTk1,p-vec2(e1,0.)),tk(1.,uTk1,p+vec2(0.,e1))-tk(1.,uTk1,p-vec2(0.,e1)))/(2.*e1);trd=tk(0.,uTk0,p);float t1=tk(1.,uTk1,p);s+=a*w0*.9+b*(1.-w0)*1.3;trk=mix(t1,trd,w0);}
       // corduroy
       float cord=0.;if(groom>.02&&nw>0.){float sd=texture(tSd,uv).r;vec2 g=vec2(dFdx(sd),dFdy(sd));float fw=length(g);vec2 gw=vec2(textureOffset(tSd,uv,ivec2(1,0)).r-textureOffset(tSd,uv,ivec2(-1,0)).r,textureOffset(tSd,uv,ivec2(0,1)).r-textureOffset(tSd,uv,ivec2(0,-1)).r)/12.;float ok=smoothstep(.35,.12,abs(length(gw)-1.));vec2 gd=gw/max(length(gw),.2);
        float pit=.058;float aa=1.-smoothstep(.22,.55,fw/pit);float ph=sd/pit*6.2832;float keep=1.-smoothstep(.004,.03,abs(trk));cord=groom*ok*keep*(1.-uFresh*.75);s+=gd*cos(ph)*.42*aa*cord;
@@ -118,7 +119,7 @@ export class Terrain {
     walk(-49152, -49152, 98304, 0, 0, 0); this.geo.instanceCount = c; this.ia.needsUpdate = true; this.count = c; return c;
   }
   // redraw the long shadows a strip at a time as the sun moves
-  sunMoved(all) { if (all) { for (let k = 0; k < 3; k++) this.shadeStrip(k, 0, 1); this.shq = []; } else if (!this.shq.length) { for (let i = 0; i < 8; i++) this.shq.push([0, i, 8]); this.shq.push([1, 0, 2], [1, 1, 2], [2, 0, 2], [2, 1, 2]); } }
+  sunMoved(all) { if (all) { for (let k = 0; k < 2; k++) this.shadeStrip(k, 0, 1); this.shq = []; } else if (!this.shq.length) { for (let i = 0; i < 8; i++) this.shq.push([0, i, 8]); for (let i = 0; i < 4; i++) this.shq.push([1, i, 4]); } }
   tick() { if (this.shq.length) this.shadeStrip(...this.shq.shift()); }
-  shadeStrip(k, i, n) { const t = this.ts[k], u = this.shMat.uniforms; u.uBox.value.copy(this.boxes[k].value); u.uT0.value = [6, 30, 160][k]; u.uCan.value = k ? 0 : 1; t.scissorTest = n > 1; const h = t.height / n; t.scissor.set(0, Math.floor(i * h), t.width, Math.ceil(h)); blit(this.r, this.shMat, t); }
+  shadeStrip(k, i, n) { const t = this.ts[k], u = this.shMat.uniforms; u.uBox.value.copy(this.boxes[k].value); u.uBox2.value.copy(this.boxes[2].value); u.uT0.value.x = k ? 30 : 6; u.uCan.value = k ? 0 : 1; t.scissorTest = n > 1; const h = t.height / n; t.scissor.set(0, Math.floor(i * h), t.width, Math.ceil(h)); blit(this.r, this.shMat, t); }
 }

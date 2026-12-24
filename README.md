@@ -59,7 +59,7 @@ npm install
 npm run build
 ```
 
-That writes `dist/breckenridge.html`. The mountain data is already in `data/pkg`, so there's nothing else to download. The scripts in `tools` are the ones used to prepare that data, sculpt the animals and riders, and test the game.
+That writes `dist/breckenridge.html`. If you change any shaders, run `npm run check` afterwards. It needs [Playwright](https://playwright.dev), and it makes sure the game stays within what every graphics card supports. The mountain data is already in `data/pkg`, so there's nothing else to download. The scripts in `tools` are the ones used to prepare that data, sculpt the animals and riders, and test the game.
 
 [`docs/original-prompt.md`](docs/original-prompt.md) is the description the game was built from.
 

@@ -8,9 +8,9 @@ export const U = {   // one set of uniforms, shared by reference
   tTrans: { value: null }, tSky: { value: null }, tCloud: { value: null }, tCloudB: { value: null }, uCloudMix: { value: 1 },
   uBetaR: { value: new THREE.Vector3(3.6e-6, 8.4e-6, 20.6e-6) }, uHaze: { value: 9e-6 }, uHazeH: { value: 420 },
   uFogD: { value: 0 }, uSea: { value: 0 }, uSeaH: { value: 3080 }, uCover: { value: .25 }, uFlat: { value: 0 },
-  tTSN: { value: null }, tTSM: { value: null }, tTSF: { value: null },
+  tTSN: { value: null }, tTSC: { value: null },
   tHN: { value: null }, tHM: { value: null }, tHF: { value: null }, uNB: { value: new THREE.Vector4() }, uMB: { value: new THREE.Vector4() }, uFB: { value: new THREE.Vector4() },
-  tDet: { value: null }, tM1: { value: null }, tM2: { value: null }, tMM: { value: null }, tMF: { value: null },
+  tDet: { value: null }, tMN: { value: null }, tMC: { value: null },
   tCS0: { value: null }, tCS1: { value: null }, tCS2: { value: null }, uCSM: { value: [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()] }, uCSR: { value: new THREE.Vector3(20, 100, 400) }, uCSOn: { value: 1 },
   uLmp: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -1e4, 0, 1)) }, uLmpC: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) }, uHead: { value: new THREE.Vector4() }, uHeadD: { value: new THREE.Vector3(0, 0, -1) },
   uWind: { value: new THREE.Vector3(1, 0, 0.2) }, uGust: { value: .4 }, uTreeSnow: { value: .55 }, uFresh: { value: .5 }, uNight: { value: 0 },
@@ -69,10 +69,10 @@ vec3 aerial(vec3 c,vec3 P){vec3 d=P-uCam;float L=length(d);vec3 v=d/max(L,1e-4);
  return c;}
 `;
 export const SHADOW = /* glsl */`
-uniform sampler2D tTSN,tTSM,tTSF; uniform vec4 uNB2,uMB2,uFB2; uniform highp sampler2DShadow tCS0,tCS1,tCS2; uniform mat4 uCSM[3]; uniform vec3 uCSR; uniform float uCSOn;
+uniform sampler2D tTSN,tTSC; uniform vec4 uNB2,uMB2,uFB2; uniform highp sampler2DShadow tCS0,tCS1,tCS2; uniform mat4 uCSM[3]; uniform vec3 uCSR; uniform float uCSOn;
 float inb(vec2 u){vec2 a=min(u,1.-u);return min(a.x,a.y);}
 // long shadows of ridges and forest. x: ground only, y: with the forest's shade
-vec2 landShadow(vec2 p){vec2 u=(p-uNB2.xy)/uNB2.zw;float n=smoothstep(.0,.02,inb(u));vec2 s=vec2(1.);if(n<1.){vec2 m=(p-uMB2.xy)/uMB2.zw;float k=smoothstep(0.,.03,inb(m));float a=k>0.?texture(tTSM,m).r:0.;if(k<1.)a=mix(texture(tTSF,(p-uFB2.xy)/uFB2.zw).r,a,k);s=vec2(a);}if(n>0.)s=mix(s,texture(tTSN,u).rg,n);return s;}
+vec2 landShadow(vec2 p){vec2 u=(p-uNB2.xy)/uNB2.zw;float n=smoothstep(.0,.02,inb(u));vec2 s=vec2(1.);if(n<1.){vec2 m=(p-uMB2.xy)/uMB2.zw;float k=smoothstep(0.,.03,inb(m));float a=k>0.?texture(tTSC,m).r:0.;if(k<1.)a=mix(texture(tTSC,(p-uFB2.xy)/uFB2.zw).g,a,k);s=vec2(a);}if(n>0.)s=mix(s,texture(tTSN,u).rg,n);return s;}
 float pcf(highp sampler2DShadow t,vec3 q,float r){float s=0.;float a=h12(gl_FragCoord.xy)*6.283;vec2 o=vec2(cos(a),sin(a))*r;s+=texture(t,vec3(q.xy+o,q.z));s+=texture(t,vec3(q.xy-o,q.z));o=vec2(-o.y,o.x)*.6;s+=texture(t,vec3(q.xy+o,q.z));s+=texture(t,vec3(q.xy-o,q.z));return s*.25;}
 float csm(vec3 P,vec3 n,out float cover){cover=0.;if(uCSOn<.5)return 1.;float d=distance(P,uCam);
  float w0=1.-smoothstep(.8,1.,d/uCSR.x),w1=1.-smoothstep(.85,1.,d/uCSR.y),w2=1.-smoothstep(.8,1.,d/uCSR.z);float s=1.;

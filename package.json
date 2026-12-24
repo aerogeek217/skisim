@@ -4,7 +4,8 @@
   "private": true,
   "description": "A relaxed skiing and snowboarding simulator set at Breckenridge, in one HTML file",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "check": "node tools/limits.cjs"
   },
   "dependencies": {
     "@fontsource/caveat": "^5.3.1",

@@ -157,10 +157,11 @@ export class Mountain {
     const rgba = (w, h, chans, mip = true) => { const a = new Uint8Array(w * h * 4); chans.forEach((c, k) => { if (!c) return; const s = c.a, sw = c.w; if (sw === w) for (let i = 0; i < w * h; i++) a[i * 4 + k] = s[i]; else { const r = sw / w; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) a[(y * w + x) * 4 + k] = s[((y * r) | 0) * sw + ((x * r) | 0)]; } }); const t = new THREE.DataTexture(a, w, h, THREE.RGBAFormat, THREE.UnsignedByteType); t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = mip; t.anisotropy = 8; t.needsUpdate = true; return t; };
     const g = this.g, T = this.tex = {};
     T.hN = f32(this.N); T.hM = f32(this.M); T.hF = f32(this.F);
-    T.m1 = rgba(g.groom.w, g.groom.h, [g.groom, g.mogul, g.rock, g.wind]);
-    T.m2 = rgba(g.dens.w, g.dens.h, [g.dens, g.sky, null, null]);
+    // Graphics cards only promise 16 textures per shader, and the snow needs a lot of them, so maps that are the same size share one texture as layers.
+    const pair = (p, q) => { const a = p.image, b = q.image, d = new Uint8Array(a.data.length * 2); d.set(a.data); d.set(b.data, a.data.length); const t = new THREE.DataArrayTexture(d, a.width, a.height, 2); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = p.minFilter; t.magFilter = p.magFilter; t.generateMipmaps = p.generateMipmaps; t.anisotropy = p.anisotropy; t.needsUpdate = true; return t; };
+    T.mn = pair(rgba(g.groom.w, g.groom.h, [g.groom, g.mogul, g.rock, g.wind]), rgba(g.dens.w, g.dens.h, [g.dens, g.sky, null, null]));   // near: surface, then forest
     const rd = new THREE.DataTexture(g.road.a, g.road.w, g.road.h, THREE.RedFormat, THREE.UnsignedByteType); rd.minFilter = THREE.LinearMipmapLinearFilter; rd.magFilter = THREE.LinearFilter; rd.generateMipmaps = true; rd.needsUpdate = true; T.road = rd;
-    T.mm = rgba(g.mtree.w, g.mtree.h, [g.mtree, g.msky, g.mrock]); T.mf = rgba(g.ftree.w, g.ftree.h, [g.ftree, g.fsky, g.frock]);
+    T.mc = pair(rgba(g.mtree.w, g.mtree.h, [g.mtree, g.msky, g.mrock]), rgba(g.ftree.w, g.ftree.h, [g.ftree, g.fsky, g.frock]));   // middle distance, then far
     const sd = new THREE.DataTexture(toHalf(g.sd.a), g.sd.w, g.sd.h, THREE.RedFormat, THREE.HalfFloatType); sd.internalFormat = 'R16F'; sd.minFilter = sd.magFilter = THREE.LinearFilter; sd.needsUpdate = true; T.sd = sd;
     const d = new THREE.DataTexture(toHalf(this.det), DET_N, DET_N, THREE.RGBAFormat, THREE.HalfFloatType); d.wrapS = d.wrapT = THREE.RepeatWrapping; d.minFilter = THREE.LinearMipmapLinearFilter; d.magFilter = THREE.LinearFilter; d.generateMipmaps = true; d.anisotropy = 8; d.needsUpdate = true; T.det = d;
     return T;
