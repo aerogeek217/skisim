@@ -10,6 +10,9 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const sstep = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 
 // Shared repeating detail (64 m tile): R moguls, G soft rolls, B wind ripples, A fine grain.
+// Some mapped buildings are really lift stations. The game builds its own, so these are left out.
+export const isLift = b => !!b.lift || !!b.n && /SuperChair|Alpine Coaster/.test(b.n) && b.k !== 'transportation';
+export const inside = (q, x, z) => { let k = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > z) !== (q[j][1] > z) && x < (q[j][0] - q[i][0]) * (z - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) k = !k; return k; };
 export const DET_N = 512, DET_M = 64;
 export const MOGUL_H = 0.62, ROLL_H = 0.16;
 function makeDetail() {
@@ -66,9 +69,10 @@ export class Mountain {
     // vectors: decimetres east/north -> metres x/z
     const P = p => { const o = []; for (let i = 0; i < p.length; i += 2) o.push([p[i] / 10, -p[i + 1] / 10]); return o; };
     for (const k of ['lifts', 'runs', 'parks', 'roads', 'bld']) for (const o of H[k]) o.pts = P(o.p);
+    for (const l of H.lifts) for (const [p, q] of [[l.pts[0], l.pts[1]], [l.pts[l.pts.length - 1], l.pts[l.pts.length - 2]]]) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; for (const b of H.bld) if (b.pts.length > 2) for (const k of [-2, 0, 3, 6]) if (inside(b.pts, p[0] + (q[0] - p[0]) / d * k, p[1] + (q[1] - p[1]) / d * k)) b.lift = 1; }
     const FIX = { 'y chute': 'Y Chute', 'lake chutes': 'Lake Chutes', 'South col.': 'South Col', 'Power line': 'Power Line' }; for (const k of ['runs', 'lifts']) for (const o of H[k]) if (o.n) o.n = FIX[o.n] || o.n.replace(/^BR (Adult|Kids) Carpet/, 'Beaver Run $1 Carpet').replace('kids Carpet', 'Kids Carpet');
     for (const p of H.peaks) { p.x = p.p[0]; p.z = -p.p[1]; }
-    m.stampPads(); m.makeParks();
+    m.stampPads(); m.makeParks(); m.makeRollers();
     return m;
   }
   // smooth, ridable ground around stations
@@ -107,6 +111,16 @@ export class Mountain {
         acc += L;
       }
     }
+  }
+  // Rollers on the groomed runs. The survey data is too smooth to show them, but they're half the fun: ride over one slowly and it's a gentle rise, carry some speed and you'll fly.
+  makeRollers() {
+    const { N } = this, keep = [], near = (x, z, R) => keep.some(k => Math.hypot(k.x - x, k.z - z) < k.r + R), rnd = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }; this.rollers = [];
+    for (const l of this.info.lifts) for (const e of [0, l.pts.length - 1]) keep.push({ x: l.pts[e][0], z: l.pts[e][1], r: 75 }); for (const j of this.jumps) keep.push({ x: j.x + j.ux * 8, z: j.z + j.uz * 8, r: 60 }); for (const b of this.info.bld) if (b.k !== 'roof' && this.edge(N, ...b.pts[0]) > 0) keep.push({ x: b.pts[0][0], z: b.pts[0][1], r: 30 });
+    const open = (x, z) => this.mask('groom', x, z) > .62 && this.mask('mogul', x, z) < .2 && this.mask('road', x, z) < .2 && this.mask('dens', x, z) < .06; let id = 0;
+    for (const r of this.info.runs) { if (r.a || r.pts.length < 2) continue; id++; let len = 0; const S = [0]; for (let i = 1; i < r.pts.length; i++) S.push(len += Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1])); if (len < 260) continue; const at = d => { let i = 1; while (i < S.length - 1 && S[i] < d) i++; const a = r.pts[i - 1], b = r.pts[i], L = S[i] - S[i - 1] || 1, t = (d - S[i - 1]) / L; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, (b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
+      for (let d = 110 + rnd(id) * 60, k = 0; d < len - 90; d += 22, k++) { const [x, z, ux, uz] = at(d), g = (this.lerp(N, x - ux * 15, z - uz * 15) - this.lerp(N, x + ux * 15, z + uz * 15)) / 30; if (g < .1 || g > .42 || !open(x, z) || !open(x - uz * 7, z + ux * 7) || !open(x + uz * 7, z - ux * 7) || near(x, z, 0)) continue;
+        const A = [.9, 1.1, 1.3, 1.35][Math.min(3, r.d)] * (.85 + rnd(id * 31 + k) * .35), Q = 8.5 + rnd(id * 17 + k) * 3.5, W = 9 + rnd(id * 13 + k) * 6, n = rnd(id * 7 + k) < .35 ? 2 : 1; for (let q = 0; q < n; q++) { const [cx, cz, vx, vz] = at(Math.min(len - 40, d + q * (Q * 2 + 7))); this.rollers.push({ x: cx, z: cz, h: A }); const R = Math.ceil((Math.max(Q, W + 7) + 3) / N.r), i0 = Math.floor((cx - N.x) / N.r), j0 = Math.floor((cz - N.z) / N.r); for (let j = j0 - R; j <= j0 + R; j++) for (let i = i0 - R; i <= i0 + R; i++) { if (i < 0 || j < 0 || i >= N.w || j >= N.h) continue; const X = N.x + (i + .5) * N.r - cx, Z = N.z + (j + .5) * N.r - cz, s = (X * vx + Z * vz) / Q, l = Math.abs(-X * vz + Z * vx); if (Math.abs(s) >= 1) continue; N.a[j * N.w + i] += A * (.5 + .5 * Math.cos(Math.PI * s)) * (1 - sstep(W, W + 7, l)); } }
+        keep.push({ x, z, r: 75 + rnd(id * 3 + k) * 80 }); d += 60; } }
   }
   lerp(G, x, z) {
     let u = (x - G.x) / G.r - .5, v = (z - G.z) / G.r - .5; u = clamp(u, 0, G.w - 1.001); v = clamp(v, 0, G.h - 1.001);

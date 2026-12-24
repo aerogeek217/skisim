@@ -6,6 +6,8 @@ A skiing and snowboarding simulator set at Breckenridge, Colorado. There's no sc
 
 ![Carving down Springmeier](docs/pictures/carving.jpg)
 
+![Skiing Cashier with a ski school close behind](docs/pictures/company.jpg)
+
 | Peak 8 base | You might run into someone |
 | --- | --- |
 | ![Lift line at the Peak 8 base](docs/pictures/peak-8-base.jpg) | ![A yeti standing on a groomed run](docs/pictures/yeti.jpg) |
@@ -41,8 +43,9 @@ You can change any of these in Settings. Game controllers and touch screens work
 
 - The real mountain, from Peak 6 to Peak 10, with its named runs and all 33 lifts. You can ride every one of them.
 - Skis and snowboards, which handle differently, on powder, packed snow or hardpack.
+- Rollers and bumps that send you flying if you hit them with some speed.
 - Sunrise to starlight, with weather you can change whenever you like.
-- Other skiers and riders, lift crews, ski patrol, groomers and an avalanche dog.
+- Plenty of other skiers and riders, ski school groups, lift crews, ski patrol, groomers and an avalanche dog.
 - Foxes, snowshoe hares, mountain goats, moose and a grizzly bear.
 - A yeti, an abominable snowman and a few others. They're harmless, and they aren't always easy to find.
 - A camera, instant replay, and a logbook that remembers where you've been.
