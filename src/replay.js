@@ -1,0 +1,10 @@
+// Keeps the last little while in memory, so you can watch it again from new angles.
+import * as THREE from 'three';
+const F = 192 + 16 * 5 + 14;
+export class Replay {
+  constructor(secs = 45, hz = 30) { this.N = secs * hz; this.hz = hz; this.b = new Float32Array(this.N * F); this.n = 0; this.h = 0; this.acc = 0; this.t = 0; this.on = false; this.g = [['skis', 2], ['pole', 2], ['boards', 1]]; }
+  clear() { this.n = this.h = 0; }
+  capture(dt, crew, m0, pl) { this.acc += dt; if (this.acc < 1 / this.hz) return; this.acc %= 1 / this.hz; const o = this.h * F, b = this.b; b.set(crew.bones.subarray(0, 192), o); let q = o + 192; this.g.forEach(([k, c], i) => { const s = crew[k]; for (let j = 0; j < c; j++) { const at = (m0[i] + j) * 4, has = m0[i] + j < s.n && s.n > m0[i]; for (const a of ['iX', 'iY', 'iZ', 'iE']) { for (let e = 0; e < 4; e++) b[q++] = has ? s.at[a].array[at + e] : 0; } } }); b.set([pl.p.x, pl.p.y, pl.p.z, pl.v.x, pl.v.y, pl.v.z, pl.yaw, pl.lean, pl.speed, pl.air ? 1 : 0, pl.spray, pl.pose.pel.x, pl.pose.pel.y, pl.pose.pel.z], q); this.h = (this.h + 1) % this.N; this.n = Math.min(this.N, this.n + 1); }
+  get len() { return this.n / this.hz; }
+  play(crew, pl) { const x = Math.min(this.n - 1.001, Math.max(0, this.t * this.hz)), i = x | 0, f = x - i, s = (this.h - this.n + this.N * 2) % this.N, a = ((s + i) % this.N) * F, c = ((s + i + 1) % this.N) * F, b = this.b, L = k => b[a + k] + (b[c + k] - b[a + k]) * f; for (let k = 0; k < 192; k++) crew.bones[k] = L(k); let q = 192; for (const [k, n] of this.g) { const g = crew[k]; for (let j = 0; j < n; j++) { const on = b[a + q] || b[a + q + 1] || b[a + q + 2]; if (!on) { q += 16; continue; } const o = g.n++ * 4; for (const at of ['iX', 'iY', 'iZ', 'iE']) for (let e = 0; e < 4; e++) g.at[at].array[o + e] = L(q++); } } crew.near.geo.getAttribute('iRow').array[crew.nn++] = 0; const v = i => L(q + i); return { p: [v(0), v(1), v(2)], v: [v(3), v(4), v(5)], yaw: b[a + q + 6], lean: v(7), speed: v(8), air: b[a + q + 9] > .5, spray: v(10), pel: [v(11), v(12), v(13)] }; }
+}

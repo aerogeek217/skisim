@@ -1,0 +1,9 @@
+import * as P from './paint.js'; import { loadFonts } from './fonts.js';
+(async () => { await loadFonts(); document.body.style.cssText = 'background:#c9d6e6;overflow:auto;padding:20px'; document.getElementById('view').remove(); const add = c => { c.style.cssText = 'margin:8px;vertical-align:top;zoom:.5'; document.body.append(c); }; const T = performance.now();
+  add(P.board(640, 180, { tone: 'oak', seed: 3, draw: (x, w, h, s) => { x.textAlign = 'center'; x.textBaseline = 'middle'; P.fit(x, 'SKI', P.SIGNX, 118, w * .8, 18); x.fillText('SKI', w / 2, h * .54); } }));
+  add(P.board(900, 130, { tone: 'dark', seed: 8, shape: P.arrowShape(1), draw: (x, w, h, s) => { P.rating(x, 1, 76, h / 2, 34); x.textBaseline = 'middle'; P.fit(x, 'FOUR O’CLOCK', P.SIGN, 70, w * .7, 6); x.fillText('FOUR O’CLOCK', 140, h * .55); } }));
+  add(P.board(560, 110, { tone: 'green', seed: 9, paint: '#f6d77a', draw: (x, w, h) => { x.textAlign = 'center'; x.textBaseline = 'middle'; P.fit(x, 'Trail map', P.SIGN, 62, w * .8, 2); x.fillText('Trail map', w / 2, h * .54); } }));
+  add(P.enamel(150, 150, '#f3f1e8', (g, w, h) => { g.fillStyle = '#1b2f4a'; g.textAlign = 'center'; g.textBaseline = 'middle'; P.fit(g, '14', P.SIGNX, 96, w); g.fillText('14', w / 2, h * .54); }));
+  add(P.enamel(360, 130, '#8f2418', (g, w, h) => { g.fillStyle = '#fbf3df'; g.textAlign = 'center'; g.textBaseline = 'middle'; P.fit(g, 'LOAD HERE', P.SIGNX, 56, w * .85, 2); g.fillText('LOAD HERE', w / 2, h * .54); }));
+  add(P.paper(520, 260, { fx: [.5], s: 2, draw: (g, w, h) => { g.fillStyle = '#5a1f14'; g.textAlign = 'center'; P.fit(g, 'Breckenridge', P.OLD, 54, w * .8); g.fillText('Breckenridge', w / 2, 90); g.fillStyle = '#2c3440'; P.fit(g, 'Rode Imperial twice, then lunch', P.HAND, 30, w * .85); g.fillText('Rode Imperial twice, then lunch', w / 2, 170); } }));
+  console.log('painted in', performance.now() - T | 0); window.ready = 1; window.shot = () => 1; })();

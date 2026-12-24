@@ -1,0 +1,27 @@
+import * as THREE from 'three';
+import CSS from './ui/style.css';
+import { loadFonts } from './fonts.js';
+import { Mountain } from './mountain.js';
+import { Game, load } from './game.js';
+import { QUALITY } from './world.js';
+import { Ui } from './ui/ui.js';
+import { ticket } from './ui/ticket.js';
+import rider from './rider.bin';
+import riderfar from './riderfar.bin';
+import ridermid from './ridermid.bin';
+import beasts from './beasts.bin';
+const b64 = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
+const unz = async s => new Uint8Array(await new Response(new Blob([b64(s)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+const rest = () => new Promise(r => setTimeout(r, 0));
+const ORDER = ['low', 'medium', 'high', 'ultra'];
+function guess(gl) { const d = gl.getExtension('WEBGL_debug_renderer_info'), n = (d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) + '', mob = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 2 && /Mac/.test(navigator.platform)); if (/swiftshader|llvmpipe|software/i.test(n)) return 'low'; if (mob) return 'low'; if (/RTX [345]0[789]0|RTX 5|RX (79|78|69|90)|M[1-9] (Max|Ultra)/i.test(n)) return 'high'; if (/NVIDIA|GeForce|Radeon (RX|Pro)|M[2-9]( Pro)?\b|Apple M/i.test(n)) return 'medium'; if (/Intel|UHD|Iris|Radeon/i.test(n)) return 'low'; return 'medium'; }
+async function main() {
+  const st = document.createElement('style'); st.textContent = CSS; document.head.append(st); const cv = document.getElementById('view'), root = document.getElementById('ui'); await loadFonts(); const T = ticket(root); await rest(); const r = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' }); r.autoClear = false; const gl = r.getContext(); if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('nofloat'); await rest();
+  const saved = load(), force = new URLSearchParams(location.search).get('quality'); let q = ORDER.includes(force) ? force : saved.set.quality !== 'auto' ? saved.set.quality : (() => { try { return localStorage.getItem('breck-auto') || guess(gl); } catch { return guess(gl); } })(); const node = document.getElementById('mtn'), mt = await Mountain.load(b64(node.textContent.trim())); node.remove(); T.punch('ground'); await rest(); const g = new Game(r, mt, saved, async n => { T.punch(n); await rest(); }); await g.init(q, { rider: await unz(rider), riderfar: await unz(riderfar), ridermid: await unz(ridermid), beasts: await unz(beasts) }); g.quality = q; const ui = new Ui(g, root); g.ui = ui; window.breck = g;
+  let scale = 1; const size = () => { const Q = g.w.q, dpr = Math.min(devicePixelRatio || 1, Q.dpr || 1.5) * scale; g.w.resize(innerWidth, innerHeight, Math.max(.45, dpr)); }; ui.onresize = size; size(); ui.onset = k => { if (k === 'quality') { const n = g.set.quality; if (n !== 'auto') { ui.say('Reload the page to see the change.'); } } };
+  g.openingView(); ui.openSign(); g.frame(1e-3); g.frame(1 / 60); await rest(); T.done(); let last = performance.now(), hidden = false, slow = 0, n = 0, acc = 0, good = 0, warm = 0; document.addEventListener('visibilitychange', () => { hidden = document.hidden; g.audio.hush(hidden); last = performance.now(); if (hidden) g.save(); }); addEventListener('pagehide', () => g.save());
+  let bad = 0; const loop = t => { requestAnimationFrame(loop); if (hidden) return; const raw = Math.min(.25, (t - last) / 1000); last = t; const dt = Math.min(.05, raw); try { if (!ui.map.on) g.frame(dt); ui.frame(dt); if (!g.opening || t > 4000) if (!ui.map.on && g.pl.speed < 20) ui.idle(3); bad = 0; } catch (e) { if (bad++ < 3) console.error(e); }
+    // keep it smooth: change sharpness first, then remember a lighter setting for next time
+    warm += raw; if (warm > 3 && !ui.map.on && !g.photo) { acc += raw; if (++n >= 45) { const ms = acc / n * 1000; acc = 0; n = 0; if (ms > 21.5 && scale > .56) { scale = Math.max(.55, scale * (ms > 34 ? .78 : .9)); size(); good = 0; warm = 2; } else if (ms > 27 && scale <= .56) { if (++slow === 8 && g.set.quality === 'auto') { const i = ORDER.indexOf(q); if (i > 0) try { localStorage.setItem('breck-auto', ORDER[i - 1]); } catch { } } } else if (ms < 17.4 && scale < 1) { if (++good > 5) { scale = Math.min(1, scale * 1.08); size(); good = 0; warm = 2; } } else good = 0; } } }; requestAnimationFrame(loop); window.ready = true;
+}
+main().catch(e => { console.error(e); window.failed = 1; const d = document.getElementById('ui'); d.innerHTML = ''; const p = document.createElement('p'); p.className = 'sorry'; p.textContent = /nofloat|WebGL|context/i.test(e.message || '') ? 'Sorry, this needs a newer browser or graphics card. Try the latest Chrome, Edge, Firefox or Safari on a computer.' : 'Something went wrong. Try reloading the page.'; d.append(p); });

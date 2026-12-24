@@ -1,0 +1,124 @@
+// The mountain itself: one grid patch drawn many times at different sizes, shaded as winter snow.
+import * as THREE from 'three';
+import { U, HEIGHT, NOISE, ATMO, SHADOW, mat, blit, quadMat } from './shaders.js';
+import { DET_M, MOGUL_H, ROLL_H } from './mountain.js';
+
+const MASKS = /* glsl */`uniform sampler2D tM1,tM2,tMM,tMF,tDet;
+#define DM ${DET_M.toFixed(1)}
+vec4 mask1(vec2 p){vec2 u=(p-uNB.xy)/(vec2(textureSize(tHN,0))*uNB.z);return texture(tM1,u)*step(0.,min(min(u.x,u.y),min(1.-u.x,1.-u.y)));}
+vec4 mask2(vec2 p){vec2 u=(p-uNB.xy)/(vec2(textureSize(tHN,0))*uNB.z);return texture(tM2,u);}`;
+export const TRACK = /* glsl */`uniform sampler2D tTk0,tTk1; uniform vec4 uTk0,uTk1;
+float tk(sampler2D t,vec4 b,vec2 p){vec2 u=(p-b.xy)*b.z+.5;vec2 a=min(u,1.-u);float e=smoothstep(0.,.04,min(a.x,a.y));vec2 v=texture(t,u).rg;return (v.r-v.g)*e;}`;
+const SNOW = /* glsl */`
+// Sparkle: each tiny cell of snow holds one crystal facing its own way. Cell size follows pixel size, so it never crawls.
+float glint(vec2 p,vec3 H,vec3 n,float px,float dens){float s=0.;float l=log2(max(px*3.2,.004));float l0=floor(l),f=l-l0;
+ for(int k=0;k<2;k++){float c=exp2(l0+float(k));vec2 q=p/c;vec2 i=floor(q);vec3 h=h32(i+float(int(l0)+k)*17.3);vec2 d=fract(q)-.5-(h.xy-.5)*.6;float r=exp(-dot(d,d)*16.);
+  vec3 h2=h32(i*1.37+91.7);float a=h2.x*6.2832,t=h2.y*h2.y*1.15;vec3 fn=normalize(n+vec3(cos(a),0.,sin(a))*t);float m=pow(max(dot(fn,H),0.),1400.);s+=r*m*step(1.-dens,h2.z)*(k==0?1.-f:f);}
+ return s;}
+`;
+export class Terrain {
+  constructor(renderer, scene, mt, quality) {
+    this.r = renderer; this.m = mt; const T = mt.makeTextures(); this.tex = T;
+    const N = mt.N, M = mt.M, F = mt.F; U.tHN.value = T.hN; U.tHM.value = T.hM; U.tHF.value = T.hF; U.tDet.value = T.det; U.tM1.value = T.m1; U.tM2.value = T.m2; U.tMM.value = T.mm; U.tMF.value = T.mf;
+    U.uNB.value.set(N.x, N.z, N.r, 0); U.uMB.value.set(M.x, M.z, M.r, 0); U.uFB.value.set(F.x, F.z, F.r, 0);
+    U.uNB2.value.set(N.x, N.z, N.w * N.r, N.h * N.r); U.uMB2.value.set(M.x, M.z, M.w * M.r, M.h * M.r); U.uFB2.value.set(F.x, F.z, F.w * F.r, F.h * F.r);
+    // slopes from heights
+    const slope = (G, tex) => { const t = new THREE.WebGLRenderTarget(G.w, G.h, { type: THREE.HalfFloatType, format: THREE.RGFormat, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false, anisotropy: 8 }); blit(renderer, quadMat(`uniform highp sampler2D t;uniform float r;out vec4 o;void main(){ivec2 p=ivec2(gl_FragCoord.xy),s=textureSize(t,0)-1;
+      #define H(a,b) texelFetch(t,clamp(p+ivec2(a,b),ivec2(0),s),0).r
+      float gx=(H(1,-1)+2.*H(1,0)+H(1,1)-H(-1,-1)-2.*H(-1,0)-H(-1,1))/(8.*r),gz=(H(-1,1)+2.*H(0,1)+H(1,1)-H(-1,-1)-2.*H(0,-1)-H(1,-1))/(8.*r);o=vec4(gx,gz,0.,1.);}`, { t: { value: tex }, r: { value: G.r } }), t); return t.texture; };
+    this.sN = slope(N, T.hN); this.sM = slope(M, T.hM); this.sF = slope(F, T.hF);
+    // long shadows, marched across the real heights toward the sun
+    const st = (w, h, f) => new THREE.WebGLRenderTarget(w, h, { format: THREE.RGFormat, type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+    this.ts = [st(N.w / 2, N.h / 2), st(768, 768), st(768, 768)]; U.tTSN.value = this.ts[0].texture; U.tTSM.value = this.ts[1].texture; U.tTSF.value = this.ts[2].texture;
+    this.shMat = quadMat(HEIGHT + `in vec2 vUv;out vec4 o;uniform vec4 uBox;uniform float uT0,uCan;uniform vec3 uD;uniform sampler2D tM2;
+     float can(vec2 p){vec2 u=(p-uNB.xy)/(vec2(textureSize(tHN,0))*uNB.z);if(min(min(u.x,u.y),min(1.-u.x,1.-u.y))<0.)return 0.;return texture(tM2,u).r;}
+     void main(){vec2 p=uBox.xy+vUv*uBox.zw;float h=groundH(p,0.)+.8;float a=1.,b=1.;if(uD.y<-.06){o=vec4(0.);return;}float t=uT0*(1.+fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)*.08);
+      for(int i=0;i<78;i++){vec2 q=p+uD.xz*t;float y=h+uD.y*t+t*t*7.8e-8;if(y>4420.)break;float g=groundH(q,0.);float w=1./(t*.011+.9);a=min(a,(y-g)*w+.5);if(uCan>.5){float c=can(q);b=min(b,(y-g-c*13.*smoothstep(.12,.6,c))*w*.8+.5);}if(a<=0.)break;t*=1.105;}
+      a=clamp(a,0.,1.);o=vec4(a,min(a,clamp(b,0.,1.)),0.,1.);}`, { tHN: U.tHN, tHM: U.tHM, tHF: U.tHF, uNB: U.uNB, uMB: U.uMB, uFB: U.uFB, tM2: U.tM2, uBox: { value: new THREE.Vector4() }, uT0: { value: 6 }, uCan: { value: 1 }, uD: U.uLDir });
+    this.boxes = [U.uNB2, U.uMB2, U.uFB2]; this.shq = [];
+    // geometry
+    const n = this.n = quality.grid, pos = [], idx = []; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) pos.push(i, 0, j);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; if ((i + j) & 1) idx.push(a, c, b, b, c, d); else idx.push(a, c, d, a, d, b); }
+    const g = this.geo = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); this.max = 900; this.ia = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 4), 4); this.ia.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iN', this.ia);
+    this.K = quality.lod; this.leaf = 24; this.levels = 12;
+    this.tk = { tTk0: { value: null }, tTk1: { value: null }, uTk0: { value: new THREE.Vector4(0, 0, 1e-6, 0) }, uTk1: { value: new THREE.Vector4(0, 0, 1e-6, 0) } };
+    const VS = (depth) => HEIGHT + MASKS + `
+     in vec4 iN;uniform vec3 uCam;uniform float uK,uN,uAGL;${depth ? '' : 'out vec3 vP;out float vD;'}
+     void main(){vec2 w=iN.xy+position.xz/uN*iN.z;float q=iN.z/uN;float d=length(vec3(w.x-uCam.x,uAGL,w.y-uCam.z));float R=iN.z*uK;float mo=clamp((d-R*.62)/(R*.33),0.,1.);
+      w-=fract(position.xz*.5)*2.*q*mo;d=length(w-uCam.xz);
+      float fine=q<3.5?1.-smoothstep(160.,300.,d):0.;float h=groundH(w,fine);
+      if(d<420.&&edgeD(tHN,uNB,w)>0.){vec4 a=mask1(w);vec4 e=texture(tDet,w/DM);float f=1.-smoothstep(260.,420.,d);h+=f*(e.g*${ROLL_H}*(1.-a.r*.93)+e.r*${MOGUL_H}*a.g);}
+      vec3 P=vec3(w.x,h,w.y);${depth ? 'gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);' : 'vP=P;vD=d;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(P-uCam),1.);'}}`;
+    const un = Object.assign({ uK: { value: this.K }, uN: { value: n }, tSN: { value: this.sN }, tSM: { value: this.sM }, tSF: { value: this.sF }, tSd: { value: T.sd }, tRoad: { value: T.road }, uTreeFar: { value: 3500 } }, this.tk);
+    this.mat = mat({ uniforms: un, vs: VS(false), fs: `precision highp sampler2DShadow;` + NOISE + ATMO + HEIGHT + SHADOW + MASKS + TRACK + SNOW + `
+     in vec3 vP;in float vD;out vec4 o;uniform sampler2D tSN,tSM,tSF,tSd,tRoad;uniform float uTreeSnow,uFresh,uTreeFar,uGust;uniform vec3 uWind;
+     vec2 dGrad(vec2 p,float s,vec4 m){vec2 u=p/s;float e=1./512.;vec4 a=texture(tDet,u+vec2(e,0)),b=texture(tDet,u-vec2(e,0)),c=texture(tDet,u+vec2(0,e)),d=texture(tDet,u-vec2(0,e));return vec2(dot(a-b,m),dot(c-d,m))/(2.*s*e);}
+     void main(){vec3 P=vP;vec2 p=P.xz;vec3 Vv=uCam-P;float D=length(Vv);vec3 V=Vv/D;float px=D*.0012;
+      vec2 uv=(p-uNB2.xy)/uNB2.zw;float nw=smoothstep(0.,160.,edgeD(tHN,uNB,p));vec2 um=(p-uMB2.xy)/uMB2.zw,uf=(p-uFB2.xy)/uFB2.zw;float mw=smoothstep(0.,900.,edgeD(tHM,uMB,p));
+      vec2 s=vec2(0);vec4 m1=vec4(0),m2=vec4(0);float road=0.,tree=0.,sky=1.,rock=0.;vec2 wob=vec2(vn(p*.21),vn(p*.21+31.))-.5;
+      if(nw<1.){vec2 a=texture(tSM,um).rg,b=texture(tSF,uf).rg;s=mix(b,a,mw);vec3 c=texture(tMM,um+wob*.0009).rgb,d=texture(tMF,uf+wob*.0006).rgb;c=mix(d,c,mw);tree=c.r;sky=c.g;rock=c.b;}
+      if(nw>0.){vec2 a=texture(tSN,uv).rg;s=mix(s,a,nw);m1=texture(tM1,uv+wob*vec2(5.)/uNB2.zw)*nw;m2=texture(tM2,uv);road=texture(tRoad,uv).r*nw;tree=mix(tree,m2.r,nw);sky=mix(sky,m2.g,nw);rock=mix(rock,m1.b,nw);m1.r=texture(tM1,uv).r*nw;}
+      float groom=smoothstep(.25,.75,m1.r+(vn(p*.35)-.5)*.35),mog=m1.g,wind=m1.a;if(nw<1.)wind=mix(smoothstep(3450.,3650.,P.y),wind,nw);
+      vec2 s0=s;float nf=1.-smoothstep(120.,420.,D);
+      if(nf>0.){s+=nf*dGrad(p,DM,vec4(${MOGUL_H}*mog,${ROLL_H}*(1.-groom*.93)*nw,.09*wind*(1.-groom),0.));}
+      // mid-distance texture so wide slopes never look flat
+      float mfl=(1.-smoothstep(900.,5200.,D))*(1.-groom);s+=mfl*dGrad(p+wob*3.,310.,vec4(0.,1.9,3.2*wind,0.))*(.5+.5*wind);
+      float cl=1.-smoothstep(7.,34.,D);if(cl>0.){s+=cl*dGrad(p,9.1,vec4(0.,.011*(1.-groom*.6),.012*wind*(1.-groom),.0042*(1.-.5*groom)));}
+      float trk=0.,trd=0.;{float e0=.03;vec2 a=vec2(tk(tTk0,uTk0,p+vec2(e0,0.))-tk(tTk0,uTk0,p-vec2(e0,0.)),tk(tTk0,uTk0,p+vec2(0.,e0))-tk(tTk0,uTk0,p-vec2(0.,e0)))/(2.*e0);float w0=1.-smoothstep(10.,24.,D);
+       float e1=.4;vec2 b=vec2(tk(tTk1,uTk1,p+vec2(e1,0.))-tk(tTk1,uTk1,p-vec2(e1,0.)),tk(tTk1,uTk1,p+vec2(0.,e1))-tk(tTk1,uTk1,p-vec2(0.,e1)))/(2.*e1);trd=tk(tTk0,uTk0,p);float t1=tk(tTk1,uTk1,p);s+=a*w0*.9+b*(1.-w0)*1.3;trk=mix(t1,trd,w0);}
+      // corduroy
+      float cord=0.;if(groom>.02&&nw>0.){float sd=texture(tSd,uv).r;vec2 g=vec2(dFdx(sd),dFdy(sd));float fw=length(g);vec2 gw=vec2(textureOffset(tSd,uv,ivec2(1,0)).r-textureOffset(tSd,uv,ivec2(-1,0)).r,textureOffset(tSd,uv,ivec2(0,1)).r-textureOffset(tSd,uv,ivec2(0,-1)).r)/12.;float ok=smoothstep(.35,.12,abs(length(gw)-1.));vec2 gd=gw/max(length(gw),.2);
+       float pit=.058;float aa=1.-smoothstep(.22,.55,fw/pit);float ph=sd/pit*6.2832;float keep=1.-smoothstep(.004,.03,abs(trk));cord=groom*ok*keep*(1.-uFresh*.75);s+=gd*cos(ph)*.42*aa*cord;
+       // overlapping passes of the groomer
+       float ps=sd/5.6;float ed=abs(fract(ps)-.5)*2.;float ridge=smoothstep(.965,1.,ed);s+=gd*sign(fract(ps)-.5)*ridge*.12*cord*(1.-smoothstep(60.,240.,D));cord*=1.+.0*h11(floor(ps));}
+      vec3 n=normalize(vec3(-s.x,1.,-s.y)),n0=normalize(vec3(-s0.x,1.,-s0.y));if(dot(n,V)<.02)n=normalize(n+V*(.02-dot(n,V)));
+      // rock breaking through
+      float rn=fbm2(p*.33+P.y*.21)*.6+fbm2(p*1.7+P.y)*.4;float steep=1.-n0.y;float rk=smoothstep(.42,.62,rock*1.05+(rn-.5)*.95-uFresh*.12);rk*=1.-groom;if(D<240.){rk*=1.-smoothstep(.01,.05,abs(trk));}
+      vec3 rcol=mix(vec3(.105,.088,.078),vec3(.2,.17,.15),fbm2(vec2(P.x+P.z,P.y*2.3)*.4));rcol*=.7+.6*vn(vec2(P.x-P.z,P.y*5.)*.9);
+      vec3 rnv=normalize(n0+vec3(fbm2(p*1.1+P.y)-.47,0.,fbm2(p*1.1+P.y+50.)-.47)*2.4*(1.-smoothstep(400.,3000.,D)*.6));
+      float sl=sunlit(P,n0);vec3 E=mainLight(P.y)*sl;vec3 L=uLDir;float nl=dot(n,L);
+      // forest floor shade; further off, the forest canopy itself
+      float dn=tree*smoothstep(.05,.5,tree);float ao=mix(1.,.62,dn*(1.-smoothstep(400.,1600.,D)*.3));
+      vec3 alb=vec3(.905,.925,.945);alb*=mix(1.,.985+.03*vn(p*.9),cl);alb=mix(alb,alb*vec3(.90,.94,.985),wind*(1.-groom)*.35);
+      // snow: light spreads under the surface, blue light furthest
+      vec3 wr=vec3(.05,.085,.14);vec3 df=clamp((vec3(nl)+wr)/(1.+wr),0.,1.);df=mix(df,df*df*(3.-2.*df),.12);
+      vec3 am=ambient(n,sky);float conc=clamp(1.-sky,0.,1.);am+=E*.16*conc;am+=lamps(P,n);
+      vec3 c=alb/PI*(E*df+am*ao);
+      vec3 H=normalize(L+V);float nh=max(dot(n,H),0.),vh=max(dot(V,H),0.),nv=max(dot(n,V),.001);float F=.02+.98*pow(1.-vh,5.);float ice=clamp(wind*(1.-groom)*.8*(1.-uFresh*.6)+groom*.25,0.,1.);
+      float rgh=mix(.62,.34,ice);float a2=rgh*rgh*rgh*rgh;float dd=nh*nh*(a2-1.)+1.;float spec=a2/(PI*dd*dd)*F/(4.*max(nv*.6+.4,.1));c+=E*max(nl,0.)*spec*(.5+ice*1.1);
+      c+=skyLum(reflect(-V,n)*vec3(1.,0.,1.)+vec3(0.,max(.06,abs(reflect(-V,n).y)),0.))*(.02+.55*pow(1.-nv,5.))*(.18+.32*ice);
+      if(sl>.02){float g=glint(p,H,n,px,mix(.35,.75,uFresh)*(1.-ice*.4));c+=E*g*9.*(1.-smoothstep(60.,220.,D))*smoothstep(0.,.2,nl)*(1.-dn*.6);}
+      if(road>.01){float r=smoothstep(.3,.7,road+(vn(p*.8)-.5)*.3)*(1.-uFresh*.45);vec3 rc=mix(vec3(.30,.29,.285),vec3(.62,.63,.65),vn(p*.35)*.7+.2);c=mix(c,rc/PI*(E*max(n0.y*0.+dot(n0,L),0.)+am),r);}
+      if(rk>.001){vec3 rc=rcol/PI*(E*max(dot(rnv,L),0.)+ambient(rnv,sky)+lamps(P,rnv));float dust=smoothstep(.55,.85,rnv.y+(rn-.5)*.5)*(.55+.4*uFresh);c=mix(c,mix(rc,c,dust),rk);}
+      float far=smoothstep(uTreeFar*.55,uTreeFar,D);float mid_=1.-nw;float cf=max(far,mid_);if(cf>.01&&tree>.02){
+       float tn=vn(p*.11)*.45+vn(p*.052+7.)*.35+vn(p*.021)*.2;float cov=smoothstep(.12,.52,tree+(tn-.5)*.55);float gz=clamp(cov/max(dot(n0,V)*1.6+.25,.3),0.,1.);
+       vec3 nn=normalize(n0+vec3(vn(p*.13+3.)-.5,.25,vn(p*.13+19.)-.5)*1.5);float tnl=max(dot(nn,L)*.7+.3*max(L.y,0.),0.);float sn=clamp(uTreeSnow*.85+(vn(p*.3)-.5)*.3,0.,1.)*smoothstep(-.1,.7,nn.y);
+       vec3 ta=mix(vec3(.022,.036,.030),vec3(.50,.53,.57),sn*.55);vec3 tc=ta/PI*(E*tnl*1.05+am*.62);c=mix(c,tc,gz*cf*.97);}
+      if(wind>.03&&uGust>.12&&D<900.){vec2 q=vec2(p.x*.05-uTime*.62*(.6+uGust),p.y*.16-uTime*.1);float w=fbm2(q)*.62+fbm2(q*vec2(2.6,2.1)+9.)*.38;float a=smoothstep(.46,.82,w)*wind*smoothstep(.12,.7,uGust)*.55*(1.-smoothstep(300.,900.,D));c=mix(c,.9/PI*(E*.8+am),a);}
+      o=vec4(aerial(c,P),1.);}` });
+    this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; scene.add(this.mesh);
+    this.depthMat = mat({ uniforms: un, vs: VS(true), fs: `out vec4 o;void main(){o=vec4(1.);}`, side: THREE.DoubleSide });
+    this.fr = new THREE.Frustum(); this.pm = new THREE.Matrix4(); this.box = new THREE.Box3(); this.buildBounds();
+  }
+  // height ranges for quick culling
+  buildBounds() {
+    const m = this.m, n = 128, R = 98304, a = this.lo = [], b = this.hi = []; let lo = new Float32Array(n * n), hi = new Float32Array(n * n);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let l = 1e9, h = -1e9; for (let q = 0; q <= 4; q++) for (let p = 0; p <= 4; p++) { const y = m.coarse(-49152 + (i + p / 4) * R / n, -49152 + (j + q / 4) * R / n); if (y < l) l = y; if (y > h) h = y; } lo[j * n + i] = l - 90; hi[j * n + i] = h + 90; }
+    a[7] = lo; b[7] = hi; for (let l = 6; l >= 0; l--) { const k = 1 << l, L = new Float32Array(k * k), Hh = new Float32Array(k * k); for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) { const o = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => (j * 2 + y) * k * 2 + i * 2 + x); L[j * k + i] = Math.min(...o.map(q => a[l + 1][q])); Hh[j * k + i] = Math.max(...o.map(q => b[l + 1][q])); } a[l] = L; b[l] = Hh; }
+  }
+  select(cam, camPos, agl, frustumMatrix) {
+    this.fr.setFromProjectionMatrix(frustumMatrix || this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); let c = 0; const A = this.ia.array, B = this.box, K = this.K, leaf = this.leaf; const m = this.m;
+    const walk = (x, z, s, l, i, j) => {
+      let lo, hi; if (l <= 7) { const k = 1 << l; lo = this.lo[l][j * k + i]; hi = this.hi[l][j * k + i]; } else { const h = m.coarse(x + s / 2, z + s / 2); lo = h - s * .9 - 4; hi = h + s * .9 + 4; }
+      B.min.set(x, lo, z); B.max.set(x + s, hi, z + s); if (!this.fr.intersectsBox(B)) return;
+      const dx = Math.max(x - camPos.x, 0, camPos.x - x - s), dz = Math.max(z - camPos.z, 0, camPos.z - z - s), d = Math.hypot(dx, dz, agl);
+      if (s > leaf && d < s * .5 * K) { const h = s / 2; walk(x, z, h, l + 1, i * 2, j * 2); walk(x + h, z, h, l + 1, i * 2 + 1, j * 2); walk(x, z + h, h, l + 1, i * 2, j * 2 + 1); walk(x + h, z + h, h, l + 1, i * 2 + 1, j * 2 + 1); return; }
+      if (c < this.max) { A[c * 4] = x; A[c * 4 + 1] = z; A[c * 4 + 2] = s; A[c * 4 + 3] = l; c++; }
+    };
+    walk(-49152, -49152, 98304, 0, 0, 0); this.geo.instanceCount = c; this.ia.needsUpdate = true; this.count = c; return c;
+  }
+  // redraw the long shadows a strip at a time as the sun moves
+  sunMoved(all) { if (all) { for (let k = 0; k < 3; k++) this.shadeStrip(k, 0, 1); this.shq = []; } else if (!this.shq.length) { for (let i = 0; i < 8; i++) this.shq.push([0, i, 8]); this.shq.push([1, 0, 2], [1, 1, 2], [2, 0, 2], [2, 1, 2]); } }
+  tick() { if (this.shq.length) this.shadeStrip(...this.shq.shift()); }
+  shadeStrip(k, i, n) { const t = this.ts[k], u = this.shMat.uniforms; u.uBox.value.copy(this.boxes[k].value); u.uT0.value = [6, 30, 160][k]; u.uCan.value = k ? 0 : 1; t.scissorTest = n > 1; const h = t.height / n; t.scissor.set(0, Math.floor(i * h), t.width, Math.ceil(h)); blit(this.r, this.shMat, t); }
+}
