@@ -14,7 +14,7 @@
 .shade{position:absolute;inset:0;pointer-events:auto;transition:opacity .2s;opacity:0}
 .on .shade{opacity:1}
 .night{background:radial-gradient(120% 120% at 30% 45%,rgba(18,14,10,.10),rgba(18,14,10,.55))}
-.post{--u:calc(var(--uu)*min(1,var(--pw)/510));position:absolute;left:calc(var(--u)*70);top:0;bottom:0;width:calc(var(--u)*430);pointer-events:auto;overflow:hidden auto;scrollbar-width:none;display:flex;flex-direction:column;justify-content:safe center}
+.post{--u:calc(var(--uu)*min(1,var(--pw)/510,max(.84,var(--ph)/var(--need,1))));position:absolute;left:calc(var(--u)*70);top:0;bottom:0;width:calc(var(--u)*430);pointer-events:auto;overflow:hidden auto;scrollbar-width:none;display:flex;flex-direction:column;justify-content:safe center}
 .post::-webkit-scrollbar,.idx::-webkit-scrollbar{display:none}
 .post .pole{position:fixed;left:calc(var(--u)*237);top:calc(var(--u)*8);bottom:0}
 .post .pr{margin:calc(var(--u)*-1) 0;transform-origin:50% 60%}
@@ -119,6 +119,9 @@ html:not(.rd) .tBar,html.rd .tJump,html.rd .tSlow{display:none}
 .tix{--u:calc(var(--uu)*min(1.06,var(--pw)/1180));position:absolute;inset:0;margin:auto;width:max-content;height:max-content;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*22);pointer-events:auto}
 .tix .row{display:grid;grid-template-columns:repeat(4,auto);gap:calc(var(--u)*24)}
 @media (max-aspect-ratio:1/1){.tix{--u:calc(var(--uu)*min(1.45,var(--pw)/600,var(--ph)/950))}.tix .row{grid-template-columns:repeat(2,auto);gap:calc(var(--u)*20) calc(var(--u)*26)}}
+.wtd .row{grid-template-columns:repeat(var(--n),auto);gap:calc(var(--u)*16) calc(var(--u)*18)}
+.wtd .wp{transform:rotate(var(--tw,0deg));transition:transform .15s}.wtd .wp:hover,.wtd .wp:focus-visible{transform:rotate(0deg) scale(1.03)}
+@media (max-aspect-ratio:1/1){.wtd{--u:calc(var(--uu)*min(1.75,var(--pw)/460,var(--ph)/(var(--h2)*290 + 110)))}.wtd .row{grid-template-columns:repeat(2,auto)}.wtd.many{--u:calc(var(--uu)*min(1.5,var(--pw)/670,var(--ph)/(var(--h3)*290 + 110)))}.wtd.many .row{grid-template-columns:repeat(3,auto)}}
 .tix canvas,.load .tix canvas,.tix img{transform:none;max-height:none;filter:drop-shadow(0 calc(var(--u)*7) calc(var(--u)*12) rgba(0,0,0,.42)) brightness(var(--lit,1))}
 .tk{transform:rotate(-1.6deg)}.tk:nth-child(2n){transform:rotate(1.3deg)}.tk:nth-child(3n){transform:rotate(-.6deg)}
 .tix .tk:hover,.tix .tk:focus-visible{--lit:1.07}

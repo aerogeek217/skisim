@@ -74,8 +74,10 @@ export class Terrain {
       // mid-distance texture so wide slopes never look flat
       float mfl=(1.-smoothstep(900.,5200.,D))*(1.-groom);s+=mfl*dGrad(p+wob*3.,310.,vec4(0.,1.9,3.2*wind,0.))*(.5+.5*wind);
       float cl=1.-smoothstep(7.,34.,D);if(cl>0.){s+=cl*dGrad(p,9.1,vec4(0.,.011*(1.-groom*.6),.012*wind*(1.-groom),.0042*(1.-.5*groom)));}
-      float trk=0.,trd=0.;{float e0=.03;vec2 a=vec2(tk(0.,uTk0,p+vec2(e0,0.))-tk(0.,uTk0,p-vec2(e0,0.)),tk(0.,uTk0,p+vec2(0.,e0))-tk(0.,uTk0,p-vec2(0.,e0)))/(2.*e0);float w0=1.-smoothstep(10.,24.,D);
-       float e1=.4;vec2 b=vec2(tk(uTkL,uTk1,p+vec2(e1,0.))-tk(uTkL,uTk1,p-vec2(e1,0.)),tk(uTkL,uTk1,p+vec2(0.,e1))-tk(uTkL,uTk1,p-vec2(0.,e1)))/(2.*e1);trd=tk(0.,uTk0,p);float t1=tk(uTkL,uTk1,p);s+=a*w0*.9+b*(1.-w0)*1.3;trk=mix(t1,trd,w0);}
+      float trk=0.,trd=0.;{float e0=.03,w0=1.-smoothstep(10.,24.,D);vec2 pt=p;if(D<14.)pt+=(vec2(vn(p*37.),vn(p*37.+19.))-.5)*.030*(1.-smoothstep(5.,14.,D));/* ragged at the very edge, finer than the map can hold */vec2 a=vec2(tk(0.,uTk0,pt+vec2(e0,0.))-tk(0.,uTk0,pt-vec2(e0,0.)),tk(0.,uTk0,pt+vec2(0.,e0))-tk(0.,uTk0,pt-vec2(0.,e0)))/(2.*e0);
+       float e1=.4;vec2 b=vec2(tk(uTkL,uTk1,p+vec2(e1,0.))-tk(uTkL,uTk1,p-vec2(e1,0.)),tk(uTkL,uTk1,p+vec2(0.,e1))-tk(uTkL,uTk1,p-vec2(0.,e1)))/(2.*e1);trd=tk(0.,uTk0,p);float t1=tk(uTkL,uTk1,p);s+=a*w0*.9+b*(1.-w0)*1.3;trk=mix(t1,trd,w0);
+       // broken snow has a rough, sugary face
+       if(D<16.){float br=smoothstep(.002,.020,abs(trd))*(1.-smoothstep(7.,16.,D));if(br>0.){float q=.012;vec2 u=p*52.,r=p*21.+5.;float n0=vn(u)*.35+vn(r);s+=vec2(vn(u+vec2(q*52.,0.))*.35+vn(r+vec2(q*21.,0.))-n0,vn(u+vec2(0.,q*52.))*.35+vn(r+vec2(0.,q*21.))-n0)/q*.0062*br;}}}
       // corduroy
       float cord=0.,lane=0.;if(groom>.02&&nw>0.){float sd=texture(tSd,uv).r;vec2 g=vec2(dFdx(sd),dFdy(sd));float fw=length(g);vec2 gw=vec2(textureOffset(tSd,uv,ivec2(1,0)).r-textureOffset(tSd,uv,ivec2(-1,0)).r,textureOffset(tSd,uv,ivec2(0,1)).r-textureOffset(tSd,uv,ivec2(0,-1)).r)/12.;float ok=smoothstep(.35,.12,abs(length(gw)-1.));vec2 gd=gw/max(length(gw),.2);
        float pit=.058;float aa=1.-smoothstep(.22,.55,fw/pit);float ph=sd/pit*6.2832;float keep=1.-smoothstep(.004,.03,abs(trk));cord=groom*ok*keep*(1.-uFresh*.75);s+=gd*cos(ph)*.42*aa*cord;

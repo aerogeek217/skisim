@@ -31,3 +31,4 @@ export const ROLL = ['Roll them up!', 'Everybody push!', 'Down you go!'];
 export const PEACE = ['Okay. Don’t do it again.', 'That’s all we wanted.', 'Apology accepted. This time.'];
 export const TOOLATE = ['Too late for that!', 'Sorry doesn’t cut it!', 'You should’ve thought of that before!'];
 export const HITBACK = ['Oh, it’s on!', 'Right back at you!', 'You’re going to regret that!'], OUCH = ['Hey! Who threw that?', 'That went down my neck!', 'Real mature!', 'Right in the ear!'];
+export const POOP = ['Is that… oh, no.', 'That was NOT snow.', 'My new jacket!', 'It’s in my goggles!', 'Ew! It’s warm!', 'What are they feeding that thing?', 'Did that bird have a person on it?', 'Isn’t that supposed to be good luck?', 'I just washed this!', 'It got my hot chocolate!', 'Why is it so BIG?'];

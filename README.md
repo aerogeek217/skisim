@@ -14,7 +14,9 @@ A skiing and snowboarding simulator with four real resorts: Breckenridge, Granit
 
 You choose when you start, and you can switch any time from the menu.
 
-**Just ski** is a normal day on the mountain. Nobody chases you, and a fall is just a fall.
+**Just ski** is a normal day on the mountain. Nobody chases you, but the snow is true to life: turn too hard for your speed and you'll start to wobble, and if you don't ease off, you'll fall.
+
+You can change how easily you fall in Settings, under Realism. Each mode remembers what you picked.
 
 **Go crazy** is the other kind of day:
 
@@ -26,6 +28,9 @@ You choose when you start, and you can switch any time from the menu.
 - Press G to steal their skis, board or poles. You'll carry everything on your back, and they'll run after you to get it back.
 - Press Q further away to throw a snowball. Some people throw one back.
 - Annoy enough people and they'll form a mob and chase you down the mountain. Outrun them, get on a lift, or stop and say sorry. If they catch you, they'll take their gear back, roll you into a giant snowball and push you down the hill.
+- Sneak up on a yeti, an abominable snowman, a grizzly bear or the Hodag and throw a harness on it. It'll buck. Lean the way the signs tell you, hang on for a few seconds, and it's yours to ride.
+- Climb on a golden eagle at the top of a lift, take off, and drop what eagles drop on the people below.
+- Open the menu and look at the Wanted posters. Pick one and you're taken straight to whatever's on it.
 - Cause enough trouble and patrol comes after you, first on skis, then on snowmobiles, then in a helicopter. Lose them, or lose your lift pass.
 
 If you'd like the chaos without the gore, turn off "Blood and broken bones" in Settings.
@@ -35,6 +40,10 @@ If you'd like the chaos without the gore, turn off "Blood and broken bones" in S
 | Become a snowball | Find out what you broke |
 | --- | --- |
 | ![A giant snowball with skiers and snowboarders stuck in it](docs/pictures/snowball.jpg) | ![An x-ray of a skier in mid-crash, with seven breaks circled](docs/pictures/x-ray.jpg) |
+
+| Ride a yeti | Or take the eagle |
+| --- | --- |
+| ![A skier riding a harnessed yeti across a snowy slope](docs/pictures/yeti-ride.jpg) | ![A skier flying over the mountain on a giant golden eagle](docs/pictures/eagle.jpg) |
 
 | Start an argument | Get chased by a mob |
 | --- | --- |
@@ -54,7 +63,7 @@ If you'd like the chaos without the gore, turn off "Blood and broken bones" in S
 
 ## Play it
 
-The whole game is one file: [`dist/skisim.html`](dist/skisim.html). Download it, then open it in a recent version of Chrome, Edge, Firefox or Safari. It's about 53 MB and works without an internet connection.
+The whole game is one file: [`dist/skisim.html`](dist/skisim.html). Download it, then open it in a recent version of Chrome, Edge, Firefox or Safari. It's about 54 MB and works without an internet connection.
 
 A computer with a real graphics card will give you the best picture. The game picks its own graphics level and adjusts if things get slow, and you can also set it yourself in Settings.
 
@@ -95,13 +104,14 @@ You can change any of these in Settings. Game controllers and touch screens work
 - Gondolas, chairlifts, T-bars, magic carpets and big cable cars. You can ride every one of them.
 - Smooth groomed runs, half-groomed runs, bumps, and powder nobody has touched. Which runs are groomed is our best guess, not the resort's nightly report.
 - Skis and snowboards, which handle differently, on powder, packed snow or hardpack.
+- Tracks that look like real ones, with crumbly edges and pushed-up snow, and a fan of snow off your edges in every hard turn.
 - Rollers and bumps that send you flying if you hit them with some speed.
 - Terrain parks at every resort, with rails and boxes you can hop onto and slide.
 - Lift ropes, signs, ski racks and snowmen that all come apart when you hit them, and trees that whip, crack and dump their snow on you.
 - Sunrise to starlight, with weather you can change whenever you like.
 - Plenty of other skiers and riders, ski school groups, lift crews, ski patrol, groomers and an avalanche dog.
 - Foxes, snowshoe hares, mountain goats, moose, deer and a grizzly bear, depending on where you are.
-- A yeti, an abominable snowman, Wisconsin's own Hodag and a few others. They're harmless, and they aren't always easy to find.
+- A yeti, an abominable snowman, Wisconsin's own Hodag and a few others. They're harmless if you leave them alone, and they aren't always easy to find.
 - A camera, instant replay, and a logbook that remembers where you've been.
 
 ## Build it yourself

@@ -10,9 +10,10 @@ const SHOUT = ['Hey! Watch where you’re going!', 'Whoa! Slow down!', 'My skis!
 const MAX = 22;
 export class Chaos {
   constructor(g) {
-    this.g = g; this.m = g.m; this.t = 0; this.T = []; this.nT = 0; this.out = new Map(); this.mood = new Map(); this.on = []; this.wait = []; const h = this.h = (x, z) => this.m.height(x, z); this.pool = Array.from({ length: MAX }, () => { const n = new Near(g.w.forest, g.cells, h), b = { d: new Doll(), n, P0: newPose(), k: [], N: V(0, 1, 0) }; n.hit = (s, v) => this.thump(b, s, v); return b; }); this.gear = Array.from({ length: 76 }, () => new Loose()); this.s = newPose(); this.s1 = newPose(); this.q = V(); this.tally = 0; this.last = -99; this.said = -99; this.total = 0; this.vox = 0;
+    this.g = g; this.m = g.m; this.t = 0; this.T = []; this.nT = this.nP = 0; this.out = new Map(); this.mood = new Map(); this.on = []; this.wait = []; const h = this.h = (x, z) => this.m.height(x, z); this.pool = Array.from({ length: MAX }, () => { const n = new Near(g.w.forest, g.cells, h), b = { d: new Doll(), n, P0: newPose(), k: [], N: V(0, 1, 0) }; n.hit = (s, v) => this.thump(b, s, v); return b; }); this.gear = Array.from({ length: 76 }, () => new Loose()); this.s = newPose(); this.s1 = newPose(); this.q = V(); this.tally = 0; this.last = -99; this.said = -99; this.total = 0; this.vox = 0;
   }
   // ---- everyone who could be hit, listed afresh every frame ----
+  // T holds everyone nearby. It's refilled every frame, and nP is how many there were last time
   see(id, x, y, z, yaw, v, kind, look, board, goofy, kid, ref) { const t = this.T[this.nT] ||= {}; this.nT++; t.id = id; t.x = x; t.y = y; t.z = z; t.yaw = yaw; t.vx = Math.sin(yaw) * v; t.vz = -Math.cos(yaw) * v; t.kind = kind; t.look = look; t.board = board; t.goofy = goofy; t.kid = kid; t.ref = ref; }
   voice(b, n, o = {}) { return this.g.audio.sfx(n + (b.f ? 'f' : 'm'), { r: b.r, far: 16, ...o }); }
   who(id) { return { f: H(id, 50) < .5, r: .9 + H(id, 51) * .22 }; }
@@ -22,7 +23,7 @@ export class Chaos {
       this.t += dt; const play = g.crazy && !g.rides.on && !g.opening; if (play) this.notice(pl); if (play && !g.watch && !pl.fallT && !pl.mount) this.plow(dt, pl); this.spread(pl); for (let i = this.wait.length - 1; i >= 0; i--) if (this.wait[i][0] < this.t) this.wait.splice(i, 1)[0][1](); for (const [k, m] of this.mood) if (m.end < this.t) this.mood.delete(k);
       if (this.tally && this.t - this.last > 5) { const n = this.tally; this.tally = 0; if (n >= 3) g.note(`Knocked over ${n} people`); if (n >= 6) g.emit('say', n > 19 ? `${n} people! That’s the whole mountain.` : n > 11 ? `${n} people in one go. Wow.` : `You knocked over ${n} people.`); }
     }
-    for (let i = this.on.length - 1; i >= 0; i--) { const b = this.on[i]; if (dt > 0) this.live(b, dt, pl); if (b.on && !g.people.gone(b.x, b.z)) this.draw(b); } this.nT = 0;
+    for (let i = this.on.length - 1; i >= 0; i--) { const b = this.on[i]; if (dt > 0) this.live(b, dt, pl); if (b.on && !g.people.gone(b.x, b.z)) this.draw(b); } this.nP = this.nT; this.nT = 0;
   }
   // somebody's heading straight at me!
   notice(pl) {
