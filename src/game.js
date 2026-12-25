@@ -23,6 +23,7 @@ import { Heat } from './heat.js';
 import { Ball } from './ball.js';
 import { Park } from './park.js';
 import { outOfWalls } from './chaser.js';
+import { core } from './trees.js';
 import { Wild } from './wild.js';
 import { LEGEND_NOTES } from './legends.js';
 import { Machines } from './machines.js';
@@ -72,7 +73,7 @@ export class Game {
   smash(q, nx, nz, cause, T) { if (this.rp) return; const pl = this.pl; pl.ev.length = 0; pl.smash(q, nx, nz, cause, T); for (const [e, d] of pl.ev) this.plEvent(e, d); pl.ev.length = 0; }
   put(x, z, yaw) { this.ball.stop(); this.drive.reset(); this.rides.on = null; this.rides.fade = 0; this.guide = null; this.pl.place(x, z, yaw); this.cams.cut(); this.replay.clear(); this.moved(); }
   // a spot clear of trees, posts and walls
-  free(q) { for (let k = 0; k < 6; k++) { this.w.forest.around(q.x, q.z, 1.6, (x, z, h) => { const a = q.x - x, b = q.z - z, d = Math.hypot(a, b) || .01, r = .9 + h * .012; if (d < r) { q.x = x + a / d * r; q.z = z + b / d * r; } }); outOfWalls(this, q, .9); } return q; }
+  free(q) { for (let k = 0; k < 6; k++) { this.w.forest.around(q.x, q.z, 2.6, (x, z, h, k) => { const a = q.x - x, b = q.z - z, d = Math.hypot(a, b) || .01, r = .6 + core(k, h); if (d < r) { q.x = x + a / d * r; q.z = z + b / d * r; } }); outOfWalls(this, q, .9); } return q; }
   // back on your feet right away. If nothing's wrong, it puts you back on the nearest run
   reset() {
     const p = this.pl; if (this.rides.on || this.fx || this.heat.held) return; if (this.ball.on) this.ball.stop(); if (this.drive.on) { const v = this.drive.on; v.v.set(0, 0, 0); v.air = false; this.drive.hop(); return; } if (this.crash.on) { if (!this.crash.gone) this.crash.stand(); return; } if (p.fallT > 0) { const q = this.free({ x: p.p.x, z: p.p.z }); p.place(q.x, q.z, this.fallYaw(q.x, q.z) + 1.35); return; } this.crash.crumble(1);

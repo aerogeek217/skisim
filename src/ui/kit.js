@@ -7,9 +7,11 @@ export function measure(text) { const w = innerWidth, h = innerHeight; S.text = 
 // a painted picture, kept so it is only ever painted once
 export function art(key, w, h, fn) { const pw = Math.max(2, Math.round(w * S.u * S.dpr)), ph = Math.max(2, Math.round(h * S.u * S.dpr)), k = key + '|' + pw + '|' + ph; let c = cache.get(k); if (!c) { c = fn(pw, ph, pw / w); if (cache.size > 320) for (const [q, v] of cache) { if (!v.parentNode) cache.delete(q); if (cache.size < 260) break; } cache.set(k, c); } else if (c.parentNode) c = copy(c); c.style.width = `calc(var(--u)*${w})`; c.style.height = `calc(var(--u)*${h})`; c.setAttribute('aria-hidden', 'true'); return c; }
 const copy = c => { const n = mk(c.width, c.height); n.getContext('2d').drawImage(c, 0, 0); return n; };
+// swap a button's painted picture for an ordinary image as soon as that's ready. A browser gives every canvas a layer of its own, and with a wall full of them they flicker and shift when you point at one
+export function still(b) { const c = b.firstChild, swap = i => { i.style.cssText = c.style.cssText; if (c.parentNode) c.replaceWith(i); }; if (c.still && !c.still.parentNode) { swap(c.still); return b; } c.toBlob(q => { if (!q) return; const i = new Image(), url = URL.createObjectURL(q), done = () => URL.revokeObjectURL(url); i.alt = ''; i.setAttribute('aria-hidden', 'true'); i.src = url; i.decode().then(() => { c.still = i; swap(i); done(); }, done); }); return b; }
 // something you can press
 export function press(o) { const b = el('button', 'pr ' + (o.cls || ''), { type: 'button', 'aria-label': o.label, 'data-k': o.key }); b.append(o.face); if (o.style) Object.assign(b.style, o.style); if (o.on) b.addEventListener('click', e => { UI.tap(o.sound); o.on(e, b); }); b.face = f => { b.replaceChildren(f); }; return b; }
-export const release = r => { for (const c of r.querySelectorAll('canvas')) c.remove(); };
+export const release = r => { for (const c of r.querySelectorAll('canvas, .pr img')) c.remove(); };
 export const UI = { audio: null, tap(k) { const a = this.audio; if (!a) return; k === 'paper' ? a.paper() : k === 'tick' ? a.tick() : k === 'clack' ? a.clack() : k === 'none' ? 0 : a.wood(.9 + Math.random() * .25); } };
 // ---- wooden signs ----
 const hashS = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h) % 997; };

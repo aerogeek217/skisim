@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { U, HEIGHT, NOISE, ATMO, SHADOW, mat, blit } from './shaders.js';
 import { sstep, clamp } from './mountain.js';
 import { R as HERE } from './resort.js';
+import { WOODS } from './trees.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 function rng(s) { return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -66,7 +67,6 @@ function growTree(kind, seed, fine = 0) {
   if (kind === 'maple' || kind === 'oak') { rad = 0; for (let i = 0; i < P.length; i += 3) rad = Math.max(rad, Math.hypot(P[i], P[i + 2])); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setAttribute('aB', new THREE.Float32BufferAttribute(B, 4)); g.setIndex(I); g.userData.rad = Math.max(rad * 1.25, .1); return g;
 }
-const WOODS = { breckenridge: [['fir', 11], ['fir', 27], ['spruce', 5], ['spruce', 58], ['young', 7], ['pine', 9], ['krum', 3], ['aspen', 21], ['snag', 13], ['fir', 91]], 'granite-peak': [['fir', 11], ['maple', 27], ['spruce', 5], ['maple', 58], ['young', 7], ['oak', 9], ['krum', 3], ['aspen', 21], ['snag', 13], ['maple', 91]] }; WOODS['jackson-hole'] = WOODS.zermatt = WOODS.breckenridge;
 export let KINDS = WOODS.breckenridge; const bare = k => ['maple', 'oak', 'aspen'].includes(KINDS[k][0]);
 const CELL_W = 128, CELL_H = 256, ELS = [0, .42, .85, 1.3];
 

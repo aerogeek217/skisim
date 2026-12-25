@@ -1,6 +1,7 @@
 // A tumbling body: thirteen points held together by sticks. It rolls, slides, folds over things and knocks into other bodies.
 import * as THREE from 'three';
 import { frame } from './crew.js';
+import { core } from './trees.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), G = 9.81;
 // hips, shoulders, head, elbows, hands, knees, feet: left, then right
 export const HL = 0, HR = 1, SL = 2, SR = 3, HD = 4, EL = 5, ER = 6, WL = 7, WR = 8, KL = 9, KR = 10, FL = 11, FR = 12, NP = 13;
@@ -92,12 +93,14 @@ export class Loose {
 }
 // ---- what's solid close to a body: trunks, posts and walls ----
 export class Near {
-  constructor(forest, cells, height) { this.f = forest; this.cells = cells; this.h = height; this.L = []; this.x = this.z = 1e9; this.hit = null; this.touch = this.touch.bind(this); this.add = (x, z, h, k, c, i) => this.L.push({ x, z, r: k === 6 ? .3 : .14 + h * .012, top: k === 6 ? h * .5 : 9, c, i, k, h }); }
+  constructor(forest, cells, height) { this.f = forest; this.cells = cells; this.h = height; this.L = []; this.x = this.z = 1e9; this.hit = null; this.touch = this.touch.bind(this); this.add = (x, z, h, k, c, i) => this.L.push({ x, z, r: k === 6 ? .3 : core(k, h) * .7, top: k === 6 ? h * .5 : 9, c, i, k, h }); }
   gather(x, z) { if ((x - this.x) ** 2 + (z - this.z) ** 2 < 4) return; this.x = x; this.z = z; this.L.length = 0; this.f.around(x, z, 6, this.add); const C = this.cells.get(Math.floor(x / 64) + ',' + Math.floor(z / 64)); this.W = null; if (C) for (const s of C) { if (s.r) { if (Math.abs(s.x - x) < 6 && Math.abs(s.z - z) < 6) this.L.push({ x: s.x, z: s.z, r: s.r, top: 9 }); } else if (Math.abs(s.x - x) < s.R + 5 && Math.abs(s.z - z) < s.R + 5) (this.W ||= []).push(s); } }
   touch(d, i, r, q) {
     const P = d.p, j = i * 3; for (const s of this.L) { if (P[j + 1] - d.gy > s.top) continue; const v = d.post(i, s.x, s.z, s.r + r, q); if (v > 1.5 && this.hit) this.hit(s, v, d); }
     if (this.W && i < 5) for (const s of this.W) { const w = wall(s, P[j], P[j + 2], r); if (!w) continue; const vx = P[j] - d.o[j], vz = P[j + 2] - d.o[j + 2], vn = vx * w[0] + vz * w[1]; P[j] = w[2]; P[j + 2] = w[3]; const b = vn < 0 ? vn * 1.2 : 0; d.o[j] = P[j] - (vx - b * w[0]); d.o[j + 2] = P[j + 2] - (vz - b * w[1]); if (vn < -1.5 * q && this.hit) this.hit(null, -vn / q, d); }
   }
 }
+// a solid shape from its corners
+export const outline = pts => { let x = 0, z = 0; for (const p of pts) { x += p[0] / pts.length; z += p[1] / pts.length; } return { x, z, R: Math.max(...pts.map(p => Math.max(Math.abs(p[0] - x), Math.abs(p[1] - z)))) + 2, pts }; };
 // pushed out through the nearest side of a building: which way, and to where
 export function wall(s, x, z, r) { if (Math.abs(x - s.x) > s.R || Math.abs(z - s.z) > s.R) return null; const q = s.pts; let inside = false, best = 1e9, bx = 0, bz = 0; for (let a = 0, b = q.length - 1; a < q.length; b = a++) { const x1 = q[a][0], z1 = q[a][1], x2 = q[b][0], z2 = q[b][1]; if ((z1 > z) !== (z2 > z) && x < (x2 - x1) * (z - z1) / (z2 - z1) + x1) inside = !inside; const ex = x2 - x1, ez = z2 - z1, t = Math.max(0, Math.min(1, ((x - x1) * ex + (z - z1) * ez) / (ex * ex + ez * ez + 1e-9))), cx = x1 + ex * t, cz = z1 + ez * t, d = Math.hypot(x - cx, z - cz); if (d < best) { best = d; bx = cx; bz = cz; } } if (!inside && best >= r) return null; let nx = x - bx, nz = z - bz; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; if (inside) { nx = -nx; nz = -nz; } return [nx, nz, bx + nx * r, bz + nz * r]; }

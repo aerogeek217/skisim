@@ -1,12 +1,13 @@
 :root{--u:1px}
 #ui,#ui *{box-sizing:border-box}
 #ui{position:fixed;inset:0;pointer-events:none;font:500 calc(var(--u)*16)/1.35 "National Park",sans-serif;color:#f6ecd6;user-select:none;-webkit-user-select:none;overflow:hidden}
-#ui canvas{display:block;pointer-events:none}
-.pr{all:unset;display:block;position:relative;cursor:pointer;pointer-events:auto;transition:transform .13s ease-out,filter .13s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.pr canvas{filter:drop-shadow(0 calc(var(--u)*3) calc(var(--u)*4) rgba(10,8,6,.42))}
-.pr:hover{filter:brightness(1.12)}
+#ui canvas,#ui .pr img{display:block;pointer-events:none}
+.pr{all:unset;display:block;position:relative;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* pointing at something only ever lights it up. It never moves, and the light sits on the picture itself, so the browser doesn't rebuild whatever is next to it */
+.pr canvas,.pr img{filter:drop-shadow(0 calc(var(--u)*3) calc(var(--u)*4) rgba(10,8,6,.42)) brightness(var(--lit,1))}
+.pr:hover{--lit:1.13}
 .pr:active{transform:translateY(calc(var(--u)*1.5)) scale(.985)}
-.pr:focus-visible,[role=slider]:focus-visible,.kf .pr:focus,.kf [role=slider]:focus{outline:calc(var(--u)*3) dashed #ffd978;outline-offset:calc(var(--u)*3);filter:brightness(1.16)}
+.pr:focus-visible,[role=slider]:focus-visible,.kf .pr:focus,.kf [role=slider]:focus{outline:calc(var(--u)*3) dashed #ffd978;outline-offset:calc(var(--u)*3);--lit:1.16}
 .pr:focus{outline-color:#ffd978}
 .live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .panel{position:absolute;inset:0;pointer-events:none}
@@ -18,8 +19,6 @@
 .post .pole{position:fixed;left:calc(var(--u)*237);top:calc(var(--u)*8);bottom:0}
 .post .pr{margin:calc(var(--u)*-1) 0;transform-origin:50% 60%}
 .post .l{align-self:flex-start}.post .r{align-self:flex-end}
-.post .pr:hover{transform:rotate(-.7deg) translateX(calc(var(--u)*5))}
-.post .l:hover{transform:rotate(.7deg) translateX(calc(var(--u)*-5))}
 .wide{--u:calc(var(--uu)*min(1,var(--pw)/650));--in:clamp(4,(var(--pw) - 640)/2,70);left:calc(var(--u)*var(--in));width:calc(var(--u)*640)}
 .wide .pole{left:calc(var(--u)*(var(--in) + 260))}
 .set .val{position:absolute;right:calc(var(--u)*13);top:50%;transform:translateY(-50%);transition:transform .16s}
@@ -70,7 +69,7 @@
 .sunb .clk{position:absolute;right:calc(var(--u)*24);top:calc(var(--u)*16)}
 .sunb .hrs{position:absolute;bottom:calc(var(--u)*10);transform:translateX(-50%)}
 .hut .it{position:absolute}
-.hut .it.sel{filter:brightness(1.12) drop-shadow(0 0 calc(var(--u)*7) rgba(255,205,110,.95))}
+.hut .it.sel canvas,.hut .it.sel img{filter:drop-shadow(0 0 calc(var(--u)*7) rgba(255,205,110,.95)) brightness(1.12)}
 .radio{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(min(1,calc(var(--pw)/670)));pointer-events:auto}
 .knob{position:absolute;touch-action:none;cursor:grab;border-radius:50%;pointer-events:auto}
 .knob canvas{transition:transform .06s}
@@ -120,9 +119,9 @@ html:not(.rd) .tBar,html.rd .tJump,html.rd .tSlow{display:none}
 .tix{--u:calc(var(--uu)*min(1.06,var(--pw)/1180));position:absolute;inset:0;margin:auto;width:max-content;height:max-content;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*22);pointer-events:auto}
 .tix .row{display:grid;grid-template-columns:repeat(4,auto);gap:calc(var(--u)*24)}
 @media (max-aspect-ratio:1/1){.tix{--u:calc(var(--uu)*min(1.45,var(--pw)/600,var(--ph)/950))}.tix .row{grid-template-columns:repeat(2,auto);gap:calc(var(--u)*20) calc(var(--u)*26)}}
-.tix canvas,.load .tix canvas{transform:none;max-height:none;filter:drop-shadow(0 calc(var(--u)*7) calc(var(--u)*12) rgba(0,0,0,.42))}
+.tix canvas,.load .tix canvas,.tix img{transform:none;max-height:none;filter:drop-shadow(0 calc(var(--u)*7) calc(var(--u)*12) rgba(0,0,0,.42)) brightness(var(--lit,1))}
 .tk{transform:rotate(-1.6deg)}.tk:nth-child(2n){transform:rotate(1.3deg)}.tk:nth-child(3n){transform:rotate(-.6deg)}
-.tk:hover,.tk:focus-visible{transform:translateY(calc(var(--u)*-8)) rotate(0)}
+.tix .tk:hover,.tix .tk:focus-visible{--lit:1.07}
 .load.ask{pointer-events:auto}
 
 .heat{right:calc(var(--u)*26);top:calc(var(--u)*72);display:flex;gap:calc(var(--u)*1)}

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { clamp, sstep } from './mountain.js';
 import { newPose, poseRide, poseSit } from './crew.js';
 import { wall } from './doll.js';
+import { core } from './trees.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), G = 9.81, R = Math.random, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const SPEC = {
   sled: { n: 'snowmobile', top: 28, acc: 11, brake: 13, turn: 2.35, grip: 5.4, r: .95, wide: .42, view: 2.1, rise: .55, seat: [0, .86, .32], roll: .9, soft: 1.1, crash: 7 },
@@ -35,7 +36,7 @@ export class Vehicle {
   // trees, posts and buildings
   bang() {
     const { S, g, p, v } = this; let out = null; const hit = (nx, nz, T) => { const vn = -(v.x * nx + v.z * nz); if (vn > 0) { v.x += nx * vn * 1.2; v.z += nz * vn * 1.2; if (!out || vn > out.q) out = { q: vn, nx, nz, T }; } };
-    g.w.forest.around(p.x, p.z, S.r + 1, (x, z, h, k, c, i) => { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz) || 1e-3, r = .16 + h * .012 + S.r * .72; if (d >= r) return; const T = { x, z, h, c, i }; if (h < (this.k === 'cat' ? 5.5 : 3)) { if (this.speed > 2) g.knocks.trunk({ ...T, q: 3 }, 3, v.x, v.z, p.y, 0); v.multiplyScalar(.985); return; } p.x = x + dx / d * r; p.z = z + dz / d * r; hit(dx / d, dz / d, T); });
+    g.w.forest.around(p.x, p.z, S.r + 2, (x, z, h, k, c, i) => { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz) || 1e-3, r = core(k, h) * .85 + S.r * .72; if (d >= r) return; const T = { x, z, h, c, i }; if (h < (this.k === 'cat' ? 5.5 : 3)) { if (this.speed > 2) g.knocks.trunk({ ...T, q: 3 }, 3, v.x, v.z, p.y, 0); v.multiplyScalar(.985); return; } p.x = x + dx / d * r; p.z = z + dz / d * r; hit(dx / d, dz / d, T); });
     const C = g.cells.get(Math.floor(p.x / 64) + ',' + Math.floor(p.z / 64)); if (C) for (const s of C) { if (s.r) { const dx = p.x - s.x, dz = p.z - s.z, d = Math.hypot(dx, dz) || 1e-3, r = s.r + S.r * .72; if (d < r) { p.x = s.x + dx / d * r; p.z = s.z + dz / d * r; hit(dx / d, dz / d); } } else { const w = wall(s, p.x, p.z, S.r); if (w) { const nx = w[2] - p.x, nz = w[3] - p.z, d = Math.hypot(nx, nz) || 1; p.x = w[2]; p.z = w[3]; hit(nx / d, nz / d); } } }
     g.drive?.meet(this, (q, nx, nz) => { if (!out || q > out.q) out = { q, nx, nz }; }); return out;
   }

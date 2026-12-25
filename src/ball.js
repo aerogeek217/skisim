@@ -4,6 +4,7 @@ import { clamp, sstep } from './mountain.js';
 import { Geo, Inst, K } from './kit.js';
 import { NP, REST } from './doll.js';
 import { wall } from './doll.js';
+import { core } from './trees.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), G = 9.81, R = Math.random, TAU = 6.283185;
 // clumps of snow stuck on as it rolled, with dents in between
 const CL = (() => { let q = 11; const r = () => (q = (q * 16807) % 2147483647) / 2147483647; return Array.from({ length: 150 }, () => { const y = r() * 2 - 1, a = r() * TAU, c = Math.sqrt(1 - y * y), w = .10 + r() * .20; return [Math.cos(a) * c, y, Math.sin(a) * c, w, (r() < .7 ? 1 : -.8) * w * (.16 + r() * .22)]; }); })();
@@ -32,7 +33,7 @@ export class Ball {
   // trees and buildings
   solid() {
     const g = this.g, { p, v, r } = this, sp = Math.hypot(v.x, v.z); let hit = null; const bump = (x, z, R0, T) => { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz) || .01; if (d > R0) return; const nx = dx / d, nz = dz / d, vn = -(v.x * nx + v.z * nz); p.x = x + nx * R0; p.z = z + nz * R0; if (vn > 0) { if (vn > 3.6 && (!hit || vn > hit[0])) hit = [vn, nx, nz, T]; v.x += nx * vn * 1.3; v.z += nz * vn * 1.3; } };
-    g.w.forest.around(p.x, p.z, r + 1, (x, z, h, k, c, i) => { const T = { x, z, h, c, i }; if (k === 6 || h < 2.6 + r * 1.6) { if (Math.hypot(p.x - x, p.z - z) < r) { if (sp > 2) g.knocks.trunk({ ...T, q: 3 }, 3, v.x, v.z, p.y - r, 0); v.multiplyScalar(.99); } return; } bump(x, z, .2 + h * .012 + r * .8, T); }); const C = g.cells.get(Math.floor(p.x / 64) + ',' + Math.floor(p.z / 64)); if (C) for (const s of C) { if (s.r) bump(s.x, s.z, s.r + r * .85); else { const w = wall(s, p.x, p.z, r * .8); if (w) { const nx = w[2] - p.x, nz = w[3] - p.z, d = Math.hypot(nx, nz) || 1, vn = -(v.x * nx + v.z * nz) / d; p.x = w[2]; p.z = w[3]; if (vn > 0) { if (vn > 3) hit = [vn, nx / d, nz / d]; v.x += nx / d * vn * 1.3; v.z += nz / d * vn * 1.3; } } } }
+    g.w.forest.around(p.x, p.z, r + 1, (x, z, h, k, c, i) => { const T = { x, z, h, c, i }; if (k === 6 || h < 2.6 + r * 1.6) { if (Math.hypot(p.x - x, p.z - z) < r) { if (sp > 2) g.knocks.trunk({ ...T, q: 3 }, 3, v.x, v.z, p.y - r, 0); v.multiplyScalar(.99); } return; } bump(x, z, core(k, h) * .7 + r * .8, T); }); const C = g.cells.get(Math.floor(p.x / 64) + ',' + Math.floor(p.z / 64)); if (C) for (const s of C) { if (s.r) bump(s.x, s.z, s.r + r * .85); else { const w = wall(s, p.x, p.z, r * .8); if (w) { const nx = w[2] - p.x, nz = w[3] - p.z, d = Math.hypot(nx, nz) || 1, vn = -(v.x * nx + v.z * nz) / d; p.x = w[2]; p.z = w[3]; if (vn > 0) { if (vn > 3) hit = [vn, nx / d, nz / d]; v.x += nx / d * vn * 1.3; v.z += nz / d * vn * 1.3; } } } }
     if (hit) { if (hit[3]) g.knocks.trunk({ ...hit[3], q: hit[0] }, hit[0] * 1.4, -hit[1] * hit[0], -hit[2] * hit[0], p.y, 0); this.burst(...hit); return true; } return false;
   }
   // everyone in the way comes along for the ride. This runs once a frame, when we know where people are.

@@ -3,12 +3,13 @@ import * as THREE from 'three';
 import { clamp } from './mountain.js';
 import { newPose, poseSki } from './crew.js';
 import { wall } from './doll.js';
+import { core } from './trees.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const PATROL = { jacket: '#b3201c', accent: '#17191d', pants: '#17191d', helmet: '#e9e6df', gear: '#c8452c', lens: .55, cross: 1 };
 // a way round trees, posts and buildings: which way to lean, from -1 to 1
 export function dodge(g, x, z, yaw, look, wide) {
   const fx = Math.sin(yaw), fz = -Math.cos(yaw); let push = 0; const see = (tx, tz, r) => { const dx = tx - x, dz = tz - z, a = dx * fx + dz * fz; if (a < -.5 || a > look) return; const lat = -dx * fz + dz * fx, w = wide + r - Math.abs(lat); if (w > 0) push -= Math.sign(lat || 1) * w * (1.15 - a / look) / wide; };
-  g.w.forest.around(x + fx * look * .5, z + fz * look * .5, look * .6, (tx, tz, h) => see(tx, tz, .2 + h * .012)); const C = g.cells.get(Math.floor((x + fx * look * .4) / 64) + ',' + Math.floor((z + fz * look * .4) / 64)); if (C) for (const s of C) if (s.r) see(s.x, s.z, s.r); else if (Math.abs(s.x - x) < s.R + look && Math.abs(s.z - z) < s.R + look) see(s.x, s.z, s.R * .8); return clamp(push, -1.6, 1.6);
+  g.w.forest.around(x + fx * look * .5, z + fz * look * .5, look * .6, (tx, tz, h, k) => see(tx, tz, core(k, h))); const C = g.cells.get(Math.floor((x + fx * look * .4) / 64) + ',' + Math.floor((z + fz * look * .4) / 64)); if (C) for (const s of C) if (s.r) see(s.x, s.z, s.r); else if (Math.abs(s.x - x) < s.R + look && Math.abs(s.z - z) < s.R + look) see(s.x, s.z, s.R * .8); return clamp(push, -1.6, 1.6);
 }
 export function outOfWalls(g, o, r) { const C = g.cells.get(Math.floor(o.x / 64) + ',' + Math.floor(o.z / 64)); let hit = 0; if (C) for (const s of C) { if (s.r) { const dx = o.x - s.x, dz = o.z - s.z, d = Math.hypot(dx, dz), R = s.r + r; if (d < R && d > 1e-4) { o.x = s.x + dx / d * R; o.z = s.z + dz / d * R; hit = 1; } } else { const w = wall(s, o.x, o.z, r); if (w) { o.x = w[2]; o.z = w[3]; hit = 1; } } } return hit; }
 export class Chaser {
@@ -18,7 +19,7 @@ export class Chaser {
   step(dt, tx, tz, top, stop = 0) {
     this.t += dt; const g = this.g; if (this.hit) { const b = this.hit; this.x = b.x; this.z = b.z; this.y = b.y; this.yaw = b.yaw; this.v = 0; return 1e3; } if (this.brace > 0) this.brace -= dt; this.hop *= Math.exp(-dt * 3); const dx = tx - this.x, dz = tz - this.z, D = Math.hypot(dx, dz), want = Math.atan2(dx, -dz), av = this.v > 1.5 && D > 6 ? dodge(g, this.x, this.z, this.yaw, Math.min(20, 4 + this.v), 1.5) : 0, e = wrap(want - this.yaw), w = clamp(e * 2.6 * (Math.abs(av) > .2 ? .4 : 1) + av * 2.4, -2.9, 2.9) * (D < stop ? 0 : 1);
     this.yaw += w * dt; const lim = D < stop ? 0 : Math.min(top, 1.5 + (D - stop) * 1.3 + 1) * (Math.abs(e) > 1.4 && D < 14 ? .45 : 1); this.v += clamp(lim - this.v, -13 * dt, 7.5 * dt); this.v = Math.max(0, this.v); const nx = this.x + Math.sin(this.yaw) * this.v * dt, nz = this.z - Math.cos(this.yaw) * this.v * dt; this.x = nx; this.z = nz; if (outOfWalls(g, this, .5)) this.v *= Math.exp(-dt * 6);
-    g.w.forest.around(this.x, this.z, 1, (x, z, h) => { const a = this.x - x, b = this.z - z, d = Math.hypot(a, b), r = .45 + h * .012; if (d < r && d > 1e-4) { this.x = x + a / d * r; this.z = z + b / d * r; } }); this.y = g.m.height(this.x, this.z); this.lean += (clamp(w * this.v / 16, -.75, .75) - this.lean) * Math.min(1, dt * 6); this.ph += dt * (2.5 + this.v * .25); this.up = (g.m.coarse(this.x + Math.sin(this.yaw) * 4, this.z - Math.cos(this.yaw) * 4) - g.m.coarse(this.x, this.z)) / 4; return D;
+    g.w.forest.around(this.x, this.z, 2.2, (x, z, h, k) => { const a = this.x - x, b = this.z - z, d = Math.hypot(a, b), r = .25 + core(k, h); if (d < r && d > 1e-4) { this.x = x + a / d * r; this.z = z + b / d * r; } }); this.y = g.m.height(this.x, this.z); this.lean += (clamp(w * this.v / 16, -.75, .75) - this.lean) * Math.min(1, dt * 6); this.ph += dt * (2.5 + this.v * .25); this.up = (g.m.coarse(this.x + Math.sin(this.yaw) * 4, this.z - Math.cos(this.yaw) * 4) - g.m.coarse(this.x, this.z)) / 4; return D;
   }
   // let the crowd code know they're here, so you can knock them over like anyone else
   see() { if (!this.hit) this.g.chaos.see(this.id, this.x, this.y, this.z, this.yaw, this.v, 'patrol', this.look, 0, 0, 0, this); }

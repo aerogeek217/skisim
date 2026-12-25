@@ -1,7 +1,7 @@
 // Printed lift tickets. One gets punched as the mountain loads, and a pair of them let you choose where to ski.
 import { mk, paper, fit, SIGN, SIGNX, OLD, rr, noise } from '../paint.js';
 import { R, RESORTS, last } from '../resort.js';
-import { el, press, sign, art, measure, move } from './kit.js';
+import { el, press, still, sign, art, measure, move } from './kit.js';
 const STEPS = [['sky', 'Sky'], ['ground', 'Snow'], ['trees', 'Trees'], ['lifts', 'Lifts'], ['signs', 'Signs'], ['town', 'Lodges'], ['people', 'People']];
 const punched = s => (g, w, h) => { rr(g, 0, 0, w, h, 14 * s); g.fill(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(w / 2, 24 * s, 9 * s, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; };
 const PEAKS = {
@@ -40,7 +40,7 @@ export function ticket(root) {
 export function tickets(now, go) {
   const box = el('div', 'tix'), row = el('div', 'row'); box.append(sign('Where to today?', 330, 62, { tone: 'oak', al: 'c', snow: 1, size: .56 }), row);
   Object.values(RESORTS).forEach((q, i) => { const here = q.id === now, W = 262, H = 392, face = art('tk' + q.id + here, W, H, (pw, ph, s0) => { const s = pw / 340, h = ph / s; return paper(pw, ph, { s, bg: '#f4ecd8', seed: 9 + i * 4, shape: punched(s), draw: (g, w) => { g.globalCompositeOperation = 'source-atop'; front(g, w, s, q, 142, 326); g.textAlign = 'center'; g.fillStyle = '#2b3036'; g.font = SIGNX.replace('$', 25 * s); g.fillText(q.state, w / 2, 366 * s); g.font = SIGN.replace('$', 18 * s); wrap(g, q.sum, w * .8).forEach((t, k) => g.fillText(t, w / 2, (394 + k * 23) * s)); g.strokeStyle = 'rgba(60,45,30,.45)'; g.setLineDash([5 * s, 5 * s]); g.lineWidth = 1.4 * s; g.beginPath(); g.moveTo(0, 448 * s); g.lineTo(w, 448 * s); g.stroke(); g.setLineDash([]); g.fillStyle = q.tint; g.font = SIGNX.replace('$', 22 * s); g.fillText(here ? 'You’re here today' : 'Ski here', w / 2, 485 * s); g.globalCompositeOperation = 'source-over'; } }); });
-    const b = press({ label: `${q.name}, ${q.state}. ${q.sum}.${here ? ' You’re here today.' : ''}`, face, cls: 'tk', sound: 'paper', key: q.id, on: () => go(q.id) }); if (now ? !here : (last() || 'breckenridge') === q.id) b.dataset.first = 1; row.append(b); });
+    const b = press({ label: `${q.name}, ${q.state}. ${q.sum}.${here ? ' You’re here today.' : ''}`, face, cls: 'tk', sound: 'paper', key: q.id, on: () => go(q.id) }); if (now ? !here : (last() || 'breckenridge') === q.id) b.dataset.first = 1; row.append(b); still(b); });
   return box;
 }
 // asked before anything loads
