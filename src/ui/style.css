@@ -46,6 +46,14 @@
 .touch .pr{position:absolute}
 .start{position:absolute;left:36%;right:0;bottom:12%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*14)}
 .start .pr{transform-origin:50% -40%}
+.pair{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*22)}
+.pair .pr:last-child{animation-delay:-2.3s}
+.acc{right:calc(var(--u)*30);top:50%;transform:translateY(-54%) rotate(1.6deg);filter:drop-shadow(0 calc(var(--u)*5) calc(var(--u)*9) rgba(0,0,0,.45));pointer-events:none}
+.acc.hide{transform:translateY(-20%) rotate(9deg)}
+.xtext{inset:0;pointer-events:none;transition:none!important}
+.xtext .xh{position:absolute;left:calc(var(--u)*34);top:calc(var(--u)*28)}
+.xtext .xl{position:absolute;left:0;top:0;transform-origin:50% 50%}
+.xon>*:not(.xtext):not(.touch){visibility:hidden}
 @media (prefers-reduced-motion:no-preference){.sway{animation:sway 5s ease-in-out infinite}.wave{animation:sway 3.4s ease-in-out 2}}
 @keyframes sway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
 .back{position:absolute;right:calc(var(--u)*26);top:calc(var(--u)*20);pointer-events:auto}
@@ -103,7 +111,7 @@
 .load.gone{opacity:0;pointer-events:none}
 .load.gone canvas{transform:translateY(-30px) rotate(-5deg);transition:transform .6s ease-in}
 .sorry{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);max-width:30em;padding:1.4em 1.8em;background:#f3ead4;color:#2b3036;font:500 18px/1.5 "National Park",sans-serif;text-align:center}
-@media (max-aspect-ratio:1/1){.start{left:0;bottom:7%}}
+@media (max-aspect-ratio:1/1){.start{left:0;bottom:7%}.acc{--u:calc(var(--uu)*.8);right:50%;top:calc(var(--uu)*70);transform:translateX(50%) rotate(1.6deg)}}
 
 html:not(.rd) .tBar,html.rd .tJump,html.rd .tSlow{display:none}
 .tc .ride{bottom:auto;top:calc(var(--u)*84);right:calc(var(--u)*26)}
