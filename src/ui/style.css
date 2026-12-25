@@ -187,4 +187,4 @@ html:not(.cz) .tRoll,html.rd .tRoll{display:none}
 .count.pop{animation:cpop .8s ease-out}
 @keyframes cpop{0%{transform:translateX(-50%) scale(1.7);opacity:0}18%{transform:translateX(-50%) scale(.94);opacity:1}30%{transform:translateX(-50%) scale(1)}100%{transform:translateX(-50%) scale(1)}}
 .inrp .errand,.inrp .count{opacity:0!important}
-@media (max-aspect-ratio:1/1){.errand{left:50%;margin-left:calc(var(--u)*-145);top:calc(var(--u)*88)}.tc .errand{top:calc(var(--u)*150)}}
+@media (max-aspect-ratio:1/1){.errand{left:50%;margin-left:calc(var(--u)*-145);top:calc(var(--u)*88)}.tc .errand{top:calc(var(--u)*136)}.erd .card{opacity:0!important}}

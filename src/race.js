@@ -23,7 +23,7 @@ const W = 4.6, H = 4.3, arch = () => { const g = new Geo(), sq = .46; for (const
 export class Race {
   constructor(g) {
     this.g = g; this.I = new Inst(g.w, arch(), 2); this.t = 0; this.rec = []; this.cand = []; this.acc = 0; this.R = null; this.st = ''; this.idle = 0; this.next = 50 + R() * 50; this.no = 0; this.tm = 0; this.k = 0; this.card = null; this.pose = newPose(); this.gid = 70200; this.look_ = 0; try { this.best = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { this.best = {}; }
-    const a = this.foe = new Chaser(g, 70100, null); a.racer = 1; a.nudge = 0; this.W = (g.people.ways || []).filter(w => !w.bowl && w.L > START + END + 240).map(w => ({ n: w.a, L: w.L, v: w.v, line: new Line(w.pts), key: w.a + '@' + Math.round(w.pts[0][0] / 10) + ',' + Math.round(w.pts[0][1] / 10) }));
+    const a = this.foe = new Chaser(g, 70100, null); a.racer = 1; a.nudge = 0; this.W = (g.people.ways || []).filter(w => !w.bowl && w.L > START + END + 240).map(w => ({ n: w.a || 'this run', L: w.L, v: w.v, line: new Line(w.pts), key: w.a + '@' + Math.round(w.pts[0][0] / 10) + ',' + Math.round(w.pts[0][1] / 10) }));
   }
   save() { const L = Object.entries(this.best).sort((a, b) => b[1].k - a[1].k); while (L.length > KEEP) delete this.best[L.pop()[0]]; try { localStorage.setItem(KEY, JSON.stringify(this.best)); } catch { } }
   // what the red button on the board says, and what the note in the corner shows
@@ -36,7 +36,7 @@ export class Race {
   near(x, z, off) { let b = null, bo = off; for (const w of this.W) { const p = w.line.p; let q = 0; for (let i = 0; i < p.length; i += 2) if (Math.abs(p[i][0] - x) + Math.abs(p[i][1] - z) < 700) { q = 1; break; } if (!q) continue; const [d, o] = w.line.nearest(x, z, 0, 1e9); if (o < bo) { bo = o; b = { w, d, o }; } } return b; }
   // ---- timing every run you ski ----
   track(dt) {
-    const g = this.g, pl = g.pl, p = pl.p; if (g.rides.on || g.drive.on || g.ball.on || g.watch || g.opening || g.crash.on || this.lx !== undefined && Math.hypot(p.x - this.lx, p.z - this.lz) > 25) { this.cand.length = this.rec.length = 0; this.lx = p.x; this.lz = p.z; return; } this.lx = p.x; this.lz = p.z;
+    const g = this.g, pl = g.pl, p = pl.p; if (g.rides.on || g.drive.on || g.ball.on || g.watch || g.opening || g.crash.on || g.jobs?.on || this.lx !== undefined && Math.hypot(p.x - this.lx, p.z - this.lz) > 25) { this.cand.length = this.rec.length = 0; this.lx = p.x; this.lz = p.z; return; } this.lx = p.x; this.lz = p.z;
     if ((this.acc += dt) >= 1 / HZ) { this.acc %= 1 / HZ; if (this.cand.length) { this.rec.push([this.t, p.x, p.z, pl.air ? p.y - g.m.height(p.x, p.z) : 0, pl.yaw + (pl.sw ? Math.PI : 0)]); if (this.rec.length > 1900) this.cand.length = this.rec.length = 0; } else if (this.rec.length) this.rec.length = 0; }
     if ((this.lk = (this.lk || 0) - dt) < 0 && pl.speed > 1) { this.lk = .3; for (const w of this.W) { const q = w.line.p[0]; if (Math.abs(q[0] - p.x) > 110 || Math.abs(q[1] - p.z) > 110 || this.cand.some(c => c.w === w)) continue; const [d, o] = w.line.nearest(p.x, p.z, 0, 80); if (o < 32 && d < START) this.cand.push({ w, d, t0: 0, far: 0 }); } }
     for (let i = this.cand.length - 1; i >= 0; i--) { const c = this.cand[i], [d, o] = c.w.line.nearest(p.x, p.z, c.d, 70), was = c.d; c.d = Math.max(c.d, d); if (o > 55 || (c.idle = pl.speed < .5 ? (c.idle || 0) + dt : 0) > 40) { this.cand.splice(i, 1); continue; } if (!c.t0 && d >= START) c.t0 = this.t; if (c.t0 && d >= c.w.L - END && was > START) { this.cand.splice(i, 1); this.done(c); } }
@@ -58,7 +58,7 @@ export class Race {
   flags() { const g = this.g; g.stopGuide(); g.guide = { line: this.R.line, d: 0, n: 'Finish', fixed: 1 }; }
   // ---- strangers ----
   // somewhere to go: the run you're on if there's enough of it left, or the top of one close by. f: how much worse one run is than another
-  hill(min, f = () => 0) { const g = this.g, p = g.pl.p, N = !g.rides.on && !g.drive.on && !g.ball.on && !g.crash.on && this.near(p.x, p.z, 26); if (N && N.w.L - N.d > min && f(N.w) < 600) return { ...N, here: 1 }; const L = this.W.filter(w => w.L > min + 40 && w.L < 3600).map(w => ({ w, s: Math.hypot(w.line.p[0][0] - p.x, w.line.p[0][1] - p.z) * (.7 + R() * .6) + f(w) })).sort((a, b) => a.s - b.s), w = (L[0] || { w: this.W.reduce((a, b) => b.L > a.L ? b : a) }).w; return { w, d: Math.min(24, w.L - min - 5 > 0 ? 24 : 4) }; }
+  hill(min, f = () => 0) { const g = this.g, p = g.pl.p, N = !g.rides.on && !g.drive.on && !g.ball.on && !g.crash.on && this.near(p.x, p.z, 26); if (N && N.w.L - N.d > min && f(N.w) < 600) return { ...N, here: 1 }; const L = this.W.filter(w => w.L > min + 40 && w.L < 3600).map(w => ({ w, s: Math.hypot(w.line.p[0][0] - p.x, w.line.p[0][1] - p.z) * (.7 + R() * .6) + f(w) + (w.n === 'this run' ? 900 : 0) })).sort((a, b) => a.s - b.s), w = (L[0] || { w: this.W.reduce((a, b) => b.L > a.L ? b : a) }).w; return { w, d: Math.min(24, w.L - min - 5 > 0 ? 24 : 4) }; }
   steep(w) { return w.st ??= (() => { let b = 0; const m = this.g.m, l = w.line; for (let d = 20; d < l.len - 40; d += 40) b = Math.max(b, (m.coarse(...l.at(d)) - m.coarse(...l.at(d + 40))) / 40); return b; })(); }
   // from the board
   dare() {
