@@ -34,6 +34,6 @@ export class Thaw {
     const g = this.g, W = g.W, pl = g.pl; if ((this.t -= dt) <= 0) { this.t = .5; this.set(); }
     const day = ss(-.02, .08, g.sun()), help = LENS_HELP[clamp(Math.floor(g.set.look.lens * 6), 0, 5)] || 0; this.dim = ss(.3, .85, W.flat) * day; TH.uFlatL.value += (this.dim * (1 - help) - TH.uFlatL.value) * (1 - Math.exp(-dt * 1.5));
     if (!g.set.hints || g.rides.on || pl.air || pl.speed < 4 || g.watch || g.rp || g.drive.on) return; const s = pl.feel, say = (k, t) => { if (this.said[k] || (this.quiet || 0) > g.time) return; this.said[k] = 1; this.quiet = g.time + 25; g.emit('say', t); };
-    if (s.frz > .5 && s.road < .2) say('ice', 'This melted yesterday and froze hard overnight. Go easy on your edges.'); else if (s.slush > .55 && s.road < .2) say('slush', `The sun’s turned this to slush. It’ll grab your ${pl.gear === 'board' ? 'board' : 'skis'}.`); else if (this.dim > .7 && !help && s.dens < .1) say('flat', 'The light’s flat, so bumps are hard to see. Stay near the trees, or put on gold goggles.');
+    if (s.frz > .5 && s.road < .2) say('ice', 'This melted yesterday and froze again overnight, so it’s slick. Take it easy.'); else if (s.slush > .55 && s.road < .2) say('slush', `The sun’s turned this to slush, and it’ll grab your ${pl.gear === 'board' ? 'board' : 'skis'}.`); else if (this.dim > .7 && !help && s.dens < .1) say('flat', 'The light’s flat, so bumps are hard to see. Stay near the trees, or put on gold goggles.');
   }
 }

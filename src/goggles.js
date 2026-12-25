@@ -18,7 +18,7 @@ export class Goggles {
       this.fog = clamp(this.fog, 0, 1); this.snow = clamp(this.snow, 0, 1);
     }
     if (this.wt) { this.wt += (g.paused ? 0 : dt || 0) / .78; if (this.wt >= 1) { this.wt = 0; this.fog *= .06; this.snow *= .05; this.heat *= .5; } }
-    if (on && !g.said_ && this.dirty && g.set.hints) { g.said_ = 1; g.emit('say', this.fog > this.snow ? 'Your goggles fogged up. Keep moving, or wipe them.' : 'There’s snow all over your goggles. Give them a wipe.'); }
+    if (on && !g.said_ && this.dirty && g.set.hints) { g.said_ = 1; g.emit('say', this.fog > this.snow ? 'Your goggles are fogging up. Keep moving, or give them a wipe.' : 'You’ve got snow all over your goggles. Give them a wipe.'); }
     if (on) { U.x = this.fog; U.y = this.snow; U.z = this.wt; } else { U.x = U.y = U.z = 0; }
     this.u.uGlv.value.set(g.set.look.jacket);
   }

@@ -7,7 +7,7 @@ const nm = V(), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const BACK = 10.5; // the moving snow behind the front edge, in meters
 // The part of the slide that's moving through here, if there is one. wide: how far off to the side still counts
 export function inside(S, x, z, r = .3, min = 1.1) {
-  let best = null, bs = 1e9; for (const c of S.c) { if (c.done || c.v < min) continue; const dx = x - c.x, dz = z - c.z, a = dx * c.fx + dz * c.fz; if (a < -BACK || a > .9 + r) continue; const o = dz * c.fx - dx * c.fz, l = Math.abs(o); if (l > c.w * .75 + r) continue; const q = l + Math.max(0, -a) * .1; if (q < bs) { bs = q; best = c; c.a = a; c.l = o; } } return best; }
+  let best = null, bs = 1e9; for (const c of S.c) { if (c.done || c.v < min) continue; const dx = x - c.x, dz = z - c.z, a = dx * c.fx + dz * c.fz; if (a < -Math.min(BACK, (c.d || 0) + .3) || a > .9 + r) continue; /* nothing above where it broke is moving */ const o = dz * c.fx - dx * c.fz, l = Math.abs(o); if (l > c.w * .75 + r) continue; const q = l + Math.max(0, -a) * .1; if (q < bs) { bs = q; best = c; c.a = a; c.l = o; } } return best; }
 // how fast the snow goes this far behind the front: quickest at the front, dragging at the tail
 const pace = c => c.v * (1 - .45 * clamp(-c.a / BACK, 0, 1));
 // Point a body's river of snow the right way. sw, up: swimming for the side, or for the surface
@@ -59,7 +59,7 @@ export class Caught {
   bury() {
     const g = this.g, pl = g.pl, D = pl.doll, S = this.S; /* up on the heaps, with some of them over you */ this.deep = -.16; this.dig = 0; g.cams.kick(.35); g.audio.hit({ n: 'brown', type: 'lowpass', f: 160, f2: 40, d: .7, g: 1.3 }); g.audio.sfx('sn', { g: 1, r: .55 }); g.input.rumble(.8, 200);
     // some of it comes to rest right on top of you
-    const L = g.fun.L[S.k].filter(l => l.p.x && l.s < .42); let n = 0; for (const l of L.sort(() => R() - .5)) { if (n++ > 26) break; const a = R() * 6.28, d = .35 + R() * 1.1, x = D.c.x + Math.sin(a) * d, z = D.c.z - Math.cos(a) * d; l.p.set(x, g.m.height(x, z) + l.s * (.1 + .3 * R()), z); l.rest = 1; l.mine = 1; } if (!(g.crash.on && g.crash.n > 1)) g.emit('say', this.far > 60 ? `It carried you ${Math.round(this.far * 3.28 / 50) * 50} feet. Now dig yourself out!` : 'You’re stuck! Wriggle to dig yourself out.'); if (g.crazy && this.far > 25) g.note('Rode an avalanche the hard way');
+    const L = g.fun.L[S.k].filter(l => l.p.x && l.s < .42); let n = 0; for (const l of L.sort(() => R() - .5)) { if (n++ > 26) break; const a = R() * 6.28, d = .35 + R() * 1.1, x = D.c.x + Math.sin(a) * d, z = D.c.z - Math.cos(a) * d; l.p.set(x, g.m.height(x, z) + l.s * (.1 + .3 * R()), z); l.rest = 1; l.mine = 1; } if (!(g.crash.on && g.crash.n > 1)) g.emit('say', this.far > 60 ? `It carried you ${Math.round(this.far * 3.28 / 50) * 50} feet. Now dig yourself out!` : 'You’re stuck in the snow! Wriggle to dig yourself out.'); if (g.crazy && this.far > 25) g.note('Got carried off by an avalanche');
   }
   end(keep) { this.left = this.g.time; const pl = this.g.pl, D = pl.doll, c = this.g.crash; this.on = 0; this.st = ''; D.flow = null; D.sink = .05; if (!keep && !(c.on && c.n > 1)) pl.hold = false; }
 }

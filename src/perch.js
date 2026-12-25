@@ -50,7 +50,7 @@ export class Perch extends Vehicle {
     const g = this.g, C = g.chaos, M = g.mob; this.seen = 1; let b = null, bd = 60; for (let i = 0; i < (C.nT || C.nP); i++) { const q = C.T[i], d = Math.hypot(q.x - this.p.x, q.z - this.p.z); if (d < bd && !C.out.has(q.id) && !q.kid && q !== t) { bd = d; b = q; } } if (b) M.say({ id: b.id, x: b.x, y: b.y, z: b.z }, pick(SAY.SPOTTED), 's'); else g.emit('talk', pick(SAY.SPOTTED)); M.stare(this.p.x, this.p.z, 60, 4); g.heat.add(6, 'steal', 'tree'); C.wait.push([C.t + 1.6, () => { if (g.drive.on === this && !M.on) M.riot(); }]);
   }
   // they throw back
-  hurt() { this.hits++; this.wob = 1; if (this.hits === 1) this.g.emit('say', 'They can throw too. A few more like that and you’ll fall off.'); if (this.hits >= 6) this.fall(); }
+  hurt() { this.hits++; this.wob = 1; if (this.hits === 1) this.g.emit('say', 'They’re throwing back! A few more like that and you’ll fall off.'); if (this.hits >= 6) this.fall(); }
   // and if they get to the tree, they shake it
   shaken(dt) { const g = this.g; this.wob = Math.min(1.2, this.wob + dt * 3.4); if ((this.sh = (this.sh || 0) - dt) < 0) { this.sh = .55; g.audio.sfx('ru', { g: .7 }); g.cams.kick(.12); if (!this.shk) { this.shk = 1; g.emit('say', 'They’re shaking the tree! Knock them over or climb down.'); } } return .3; }
   fall() { const g = this.g, pl = g.pl, y = this.yaw0; g.drive.release(); this.T.off(this); pl.p.copy(this.seat); pl.fell = 'limb'; pl.fall(5, Math.sin(y) * 2.4, 1.2, -Math.cos(y) * 2.4); g.audio.sfx('bc', { g: .9 }); g.audio.sfx('om', { g: .9 }); g.note('Got knocked out of a tree'); }
@@ -85,7 +85,7 @@ export class Trees {
     return { x: T.x + Math.sin(best) * r, z: T.z - Math.cos(best) * r, y: y + hy, yaw: best, r, T, route };
   }
   climb(T) {
-    const g = this.g, D = g.drive, p = g.pl.p, o = this.side(T); let dx = p.x - T.x, dz = p.z - T.z, l = Math.hypot(dx, dz) || 1, r = core(T.k, T.h) + .3; o.fx = T.x + dx / l * r; o.fz = T.z + dz / l * r; const v = new Perch(this, o); v.id = D.n++; D.list.push(v); D.mount(v); v.took(); v.used = 1; g.cams.cut(); if (!this.told) { this.told = 1; g.emit('say', 'Sit tight and pick somebody. They won’t know where it’s coming from. Not at first.'); }
+    const g = this.g, D = g.drive, p = g.pl.p, o = this.side(T); let dx = p.x - T.x, dz = p.z - T.z, l = Math.hypot(dx, dz) || 1, r = core(T.k, T.h) + .3; o.fx = T.x + dx / l * r; o.fz = T.z + dz / l * r; const v = new Perch(this, o); v.id = D.n++; D.list.push(v); D.mount(v); v.took(); v.used = 1; g.cams.cut(); if (!this.told) { this.told = 1; g.emit('say', 'Sit tight and pick a target. It’ll take them a while to work out where it’s coming from.'); }
   }
   off(v) { const L = this.g.drive.list, i = L.indexOf(v); if (i >= 0) L.splice(i, 1); }
   // you climbed down
