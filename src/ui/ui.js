@@ -23,7 +23,7 @@ export class Ui {
   }
   show(k, v) { this.h[k].classList.toggle('hide', !v); }
   say(t, person) { const e = this.h.say; e.replaceChildren(note(person ? `“${t}”` : t, Math.min(430, 90 + t.length * 11), { size: 20 })); this.show('say', 1); this.sayT = 2.2 + t.length * .055; this.speak(t); }
-  run(r) { const n = r.n, sub = snowOn(r, this.g.pl.weather.fresh), w = Math.min(440, Math.max(110 + n.length * 14, 104 + sub.length * 8)); this.h.run.replaceChildren(sign(n, w, 62, { tone: 'green', rate: r.d, snow: 1, sub })); this.show('run', 1); this.runT = 4.6; this.speak(n + '. ' + sub); }
+  run(r) { const n = r.n, sub = snowOn(r, this.g.pl.weather.fresh, r.a ? this.g.thaw.o : this.g.thaw.run(r)), w = Math.min(440, Math.max(110 + n.length * 14, 104 + sub.length * 8)); this.h.run.replaceChildren(sign(n, w, 62, { tone: 'green', rate: r.d, snow: 1, sub })); this.show('run', 1); this.runT = 4.6; this.speak(n + '. ' + sub); }
   // how many people are after you
   mobSign(n) { if (!n) { this.show('mob', 0); return; } const t = n > 1 ? `${n} people are after you` : 'Someone’s after you'; this.h.mob.replaceChildren(sign(t, 236, 42, { tone: 'red', al: 'c' })); this.show('mob', 1); }
   hint(t) { if (!t) { this.show('hint', 0); return; } this.h.hint.replaceChildren(sign(t, 70 + t.length * 9.4, 42, { tone: 'dark', al: 'c' })); this.show('hint', 1); this.hintT = 5; }

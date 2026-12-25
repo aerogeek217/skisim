@@ -29,7 +29,7 @@ export class World {
     if (night > 0 && mo.y < .25) { mo.set(.45, .62, .5).normalize(); }
     const me = .06 * THREE.MathUtils.smoothstep(night, 0, 1); U.uMoonE.value.set(me * .82, me * .9, me * 1.05); U.uSunE.value.set(SOLAR, SOLAR * .97, SOLAR * .94);
     const useMoon = s.y < -.085; U.uLDir.value.copy(useMoon ? mo : s); if (useMoon) U.uLE.value.copy(U.uMoonE.value); else U.uLE.value.copy(U.uSunE.value);
-    U.uSunVis.value = 1 - W.flat * .985; U.uFlat.value = W.flat; U.uCover.value = W.cover; U.uFogD.value = W.fog; U.uSea.value = W.sea; U.uTreeSnow.value = W.treeSnow; U.uFresh.value = W.fresh; U.uGust.value = W.wind; U.uHaze.value = 9e-6 * W.haze;
+    U.uSunVis.value = 1 - W.flat * .985; U.uFlat.value = W.flat; U.uCover.value = W.cover; U.uFogD.value = W.fog; U.uSea.value = W.sea; U.uTreeSnow.value = W.treeSnow * (1 - (this.drip || 0) * .75); U.uFresh.value = W.fresh; U.uGust.value = W.wind; U.uHaze.value = 9e-6 * W.haze;
     const tw = THREE.MathUtils.smoothstep(-s.y, -.02, .07); this.post && this.post.u.uTint.value.set(.955 - .36 * tw, 1, 1.07 - .02 * tw);
   }
   resize(w, h, dpr) { this.vw = w; this.vh = h; this.dpr = dpr; const W = Math.max(2, Math.round(w * dpr)), H = Math.max(2, Math.round(h * dpr)); this.r.setPixelRatio(1); this.r.setSize(W, H, false); this.post.resize(W, H, this.q.msaa); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }

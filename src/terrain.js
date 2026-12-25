@@ -1,6 +1,7 @@
 // The mountain itself: one grid patch drawn many times at different sizes, shaded as winter snow.
 import { R } from './resort.js';
 import * as THREE from 'three';
+import { TH, THAW } from './thaw.js';
 import { U, HEIGHT, NOISE, ATMO, SHADOW, mat, blit, quadMat } from './shaders.js';
 import { DET_M, MOGUL_H, ROLL_H, SOFT_H, CHOP_H } from './mountain.js';
 
@@ -52,8 +53,8 @@ export class Terrain {
       float fine=q<3.5?1.-smoothstep(160.,300.,d):0.;float h=groundH(w,fine);
       if(d<420.&&edgeD(tHN,uNB,w)>0.){vec4 a=mask1(w);float ch=chopAt(w);vec4 e=texture(tDet,vec3(w/DM,0.));float f=1.-smoothstep(260.,420.,d);h+=f*(e.g*${ROLL_H}*(1.-a.r*.93)*(1.+${SOFT_H}*(1.-a.r)*(1.-ch)*(1.-a.g))+e.r*${MOGUL_H}*a.g);}
       vec3 P=vec3(w.x,h,w.y);${depth ? 'gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);' : 'vP=P;vD=d;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(P-uCam),1.);'}}`;
-    const un = Object.assign({ uK: { value: this.K }, uN: { value: n }, tSN: { value: this.sN }, tSC: { value: this.sC }, tSd: { value: T.sd }, tRoad: { value: T.road }, uTreeFar: { value: 3500 }, uBare: { value: R.id === 'granite-peak' ? 1 : 0 } }, this.tk);
-    this.mat = mat({ uniforms: un, vs: VS(false), fs: `precision highp sampler2DShadow;` + NOISE + ATMO + HEIGHT + SHADOW + MASKS + TRACK + SNOW + `
+    const un = Object.assign({ uK: { value: this.K }, uN: { value: n }, tSN: { value: this.sN }, tSC: { value: this.sC }, tSd: { value: T.sd }, tRoad: { value: T.road }, uTreeFar: { value: 3500 }, uBare: { value: R.id === 'granite-peak' ? 1 : 0 } }, TH, this.tk);
+    this.mat = mat({ uniforms: un, vs: VS(false), fs: `precision highp sampler2DShadow;` + NOISE + ATMO + HEIGHT + SHADOW + MASKS + TRACK + SNOW + THAW + `
      in vec3 vP;in float vD;out vec4 o;uniform sampler2D tSN,tSC,tSd,tRoad;float inside(vec4 b,vec2 p){vec2 a=min(p-b.xy,b.xy+b.zw-p);return min(a.x,a.y);}uniform float uTreeSnow,uFresh,uTreeFar,uGust,uBare;uniform vec3 uWind;
      vec2 dGrad(vec2 p,float s,vec4 m){vec2 u=p/s;float e=1./512.;vec4 a=texture(tDet,vec3(u+vec2(e,0),0.)),b=texture(tDet,vec3(u-vec2(e,0),0.)),c=texture(tDet,vec3(u+vec2(0,e),0.)),d=texture(tDet,vec3(u-vec2(0,e),0.));return vec2(dot(a-b,m),dot(c-d,m))/(2.*s*e);}
      // old ski tracks and clumps. k picks one of twelve directions, whichever is closest to straight down the hill
@@ -66,7 +67,9 @@ export class Terrain {
       if(nw<1.){vec2 a=texture(tSC,um).rg,b=texture(tSC,uf).ba;s=mix(b,a,mw);vec3 c=texture(tMC,vec3(um+wob*.0009,0.)).rgb,d=texture(tMC,vec3(uf+wob*.0006,1.)).rgb;c=mix(d,c,mw);tree=c.r;sky=c.g;rock=c.b;}
       if(nw>0.){vec2 a=texture(tSN,uv).rg;s=mix(s,a,nw);m1=texture(tMN,vec3(uv+wob*vec2(5.)/uNB2.zw,0.))*nw;m2=texture(tMN,vec3(uv,1.));road=texture(tRoad,uv).r*nw;tree=mix(tree,m2.r,nw);sky=mix(sky,m2.g,nw);chop=m2.b*nw;rock=mix(rock,m1.b,nw);m1.r=texture(tMN,vec3(uv,0.)).r*nw;}
       float groom=smoothstep(.25,.75,m1.r+(vn(p*.35)-.5)*.35),mog=m1.g,wind=m1.a;if(nw<1.)wind=mix(smoothstep(3450.,3650.,P.y),wind,nw);
-      vec2 s0=s;float nf=1.-smoothstep(120.,420.,D);
+      // in flat light the shape of the ground goes missing, except close to trees, which give your eyes something to hold on to
+      float fl=0.;if(uFlatL>.01){fl=uFlatL*(nw>0.?1.-smoothstep(.02,.16,texture(tMN,vec3(uv,1.),4.5).r):1.-smoothstep(.05,.3,tree));if(nw>0.)s=mix(s,textureLod(tSN,uv,5.).rg,fl*.72*nw);}
+      vec2 s0=s;vec2 th=thaw(normalize(vec3(-s0.x,1.,-s0.y)),P.y,.62*tree*smoothstep(.05,.5,tree),uFresh);th*=1.-road;float nf=1.-smoothstep(120.,420.,D);
       float mf=1.-smoothstep(900.,2200.,D),soft=(1.-groom)*(1.-chop)*(1.-mog)*nw;
       if(nf>0.||(mog>.02&&mf>0.)){s+=dGrad(p,DM,vec4(${MOGUL_H}*mog*mf,${ROLL_H}*(1.-groom*.93)*(1.+${SOFT_H}*soft)*nw*nf,.09*wind*(1.-groom)*nf,0.));if(mog>.02)cav=mog*mf*smoothstep(.12,-.42,texture(tDet,vec3(p/DM,0.)).r);}
       if(chop>.03){float cf=1.-smoothstep(260.,620.,D);if(cf>0.){vec2 dn=-textureLod(tSN,uv,5.).rg;float k=atan(dn.x,dn.y)/.5236,k0=floor(k),w=smoothstep(.3,.7,k-k0);vec2 X=dFdx(p),Y=dFdy(p);vec3 m=vec3(${CHOP_H}*chop,.17*smoothstep(.03,.18,chop)*(1.-smoothstep(.4,.7,chop)),.27*smoothstep(.25,.6,chop))*(1.-groom)*(1.-uFresh*.45);m.yz*=1.-mog*.6;
@@ -80,10 +83,10 @@ export class Terrain {
        if(D<16.){float br=smoothstep(.002,.020,abs(trd))*(1.-smoothstep(7.,16.,D));if(br>0.){float q=.012;vec2 u=p*52.,r=p*21.+5.;float n0=vn(u)*.35+vn(r);s+=vec2(vn(u+vec2(q*52.,0.))*.35+vn(r+vec2(q*21.,0.))-n0,vn(u+vec2(0.,q*52.))*.35+vn(r+vec2(0.,q*21.))-n0)/q*.0062*br;}}}
       // corduroy
       float cord=0.,lane=0.;if(groom>.02&&nw>0.){float sd=texture(tSd,uv).r;vec2 g=vec2(dFdx(sd),dFdy(sd));float fw=length(g);vec2 gw=vec2(textureOffset(tSd,uv,ivec2(1,0)).r-textureOffset(tSd,uv,ivec2(-1,0)).r,textureOffset(tSd,uv,ivec2(0,1)).r-textureOffset(tSd,uv,ivec2(0,-1)).r)/12.;float ok=smoothstep(.35,.12,abs(length(gw)-1.));vec2 gd=gw/max(length(gw),.2);
-       float pit=.058;float aa=1.-smoothstep(.22,.55,fw/pit);float ph=sd/pit*6.2832;float keep=1.-smoothstep(.004,.03,abs(trk));cord=groom*ok*keep*(1.-uFresh*.75);s+=gd*cos(ph)*.42*aa*cord;
+       float pit=.058;float aa=1.-smoothstep(.22,.55,fw/pit);float ph=sd/pit*6.2832;float keep=1.-smoothstep(.004,.03,abs(trk));cord=groom*ok*keep*(1.-uFresh*.75)*(1.-th.x*.8);s+=gd*cos(ph)*.42*aa*cord;
        // overlapping passes of the groomer, each one brushed the other way, so a groomed run shows up as stripes from the lift
        float ps=sd/5.6;float ed=abs(fract(ps)-.5)*2.;float ridge=smoothstep(.965,1.,ed);s+=gd*sign(fract(ps)-.5)*ridge*.12*cord*(1.-smoothstep(60.,240.,D));lane=(1.-smoothstep(.25,.6,fw/5.6))*groom*ok*(1.-uFresh*.8)*(smoothstep(.02,.06,abs(fract(ps*.5)-.5))*sign(fract(ps*.5)-.5));}
-      vec3 n=normalize(vec3(-s.x,1.,-s.y)),n0=normalize(vec3(-s0.x,1.,-s0.y));if(dot(n,V)<.02)n=normalize(n+V*(.02-dot(n,V)));
+      vec3 n=normalize(vec3(-s.x,1.,-s.y)),n0=normalize(vec3(-s0.x,1.,-s0.y));if(fl>0.){n=normalize(mix(n,n0,fl*.88));cav*=1.-fl*.85;}if(dot(n,V)<.02)n=normalize(n+V*(.02-dot(n,V)));
       // rock breaking through
       float rn=fbm2(p*.33+P.y*.21)*.6+fbm2(p*1.7+P.y)*.4;float steep=1.-n0.y;float rk=smoothstep(.42,.62,rock*1.05+(rn-.5)*.95-uFresh*.12);rk*=1.-groom;if(D<240.){rk*=1.-smoothstep(.01,.05,abs(trk));}
       vec3 rcol=mix(vec3(.105,.088,.078),vec3(.2,.17,.15),fbm2(vec2(P.x+P.z,P.y*2.3)*.4));rcol*=.7+.6*vn(vec2(P.x-P.z,P.y*5.)*.9);
@@ -91,15 +94,15 @@ export class Terrain {
       float sl=sunlit(P,n0);vec3 E=mainLight(P.y)*sl;vec3 L=uLDir;float nl=dot(n,L),nb=dot(n0,L);nl=mix(nl,nb+(nl-nb)*1.55,.8*(1.-groom));/* bright snow hides its own shape, so bumps and tracks get a little extra */
       // forest floor shade; further off, the forest canopy itself
       float dn=tree*smoothstep(.05,.5,tree);float ao=mix(1.,.62,dn*(1.-smoothstep(400.,1600.,D)*.3));
-      vec3 alb=vec3(.905,.925,.945);alb*=mix(1.,.985+.03*vn(p*.9),cl);alb*=1.+lane*.028;alb=mix(alb,alb*vec3(.90,.94,.985),wind*(1.-groom)*.35);
+      vec3 alb=vec3(.905,.925,.945);alb*=mix(1.,.985+.03*vn(p*.9),cl);alb*=1.+lane*.028;alb=mix(alb,alb*vec3(.90,.94,.985),max(wind*(1.-groom)*.35,th.y*.42));alb*=mix(vec3(1.),vec3(.925,.935,.945)-.05*vn(p*1.7)*cl,th.x*.8);
       // snow: light spreads under the surface, blue light furthest
       vec3 wr=vec3(.05,.085,.14);vec3 df=clamp((vec3(nl)+wr)/(1.+wr),0.,1.);df=mix(df,df*df*(3.-2.*df),.12);
       vec3 am=ambient(n,sky)*(1.-cav*.42);nl-=cav*.10;float conc=clamp(1.-sky,0.,1.);am+=E*.16*conc;am+=lamps(P,n);
       vec3 c=alb/PI*(E*df+am*ao);
-      vec3 H=normalize(L+V);float nh=max(dot(n,H),0.),vh=max(dot(V,H),0.),nv=max(dot(n,V),.001);float F=.02+.98*pow(1.-vh,5.);float ice=clamp(wind*(1.-groom)*.8*(1.-uFresh*.6)+groom*.25,0.,1.);
+      vec3 H=normalize(L+V);float nh=max(dot(n,H),0.),vh=max(dot(V,H),0.),nv=max(dot(n,V),.001);float F=.02+.98*pow(1.-vh,5.);float ice=clamp(wind*(1.-groom)*.8*(1.-uFresh*.6)+groom*.25,0.,1.);ice=max(ice*(1.-th.x*.7),th.y*(.55+.45*vn(p*.23)));ice=max(ice,th.x*.34);
       float rgh=mix(.62,.34,ice);float a2=rgh*rgh*rgh*rgh;float dd=nh*nh*(a2-1.)+1.;float spec=a2/(PI*dd*dd)*F/(4.*max(nv*.6+.4,.1));c+=E*max(nl,0.)*spec*(.5+ice*1.1);
       c+=skyLum(reflect(-V,n)*vec3(1.,0.,1.)+vec3(0.,max(.06,abs(reflect(-V,n).y)),0.))*(.02+.55*pow(1.-nv,5.))*(.18+.32*ice);
-      if(sl>.02){float g=glint(p,H,n,px,mix(.35,.75,uFresh)*(1.-ice*.4));c+=E*g*9.*(1.-smoothstep(60.,220.,D))*smoothstep(0.,.2,nl)*(1.-dn*.6);}
+      if(sl>.02){float g=glint(p,H,n,px,mix(.35,.75,uFresh)*(1.-ice*.4));c+=E*g*9.*(1.-th.x*.92)*(1.-smoothstep(60.,220.,D))*smoothstep(0.,.2,nl)*(1.-dn*.6);}
       if(road>.01){float r=smoothstep(.3,.7,road+(vn(p*.8)-.5)*.3)*(1.-uFresh*.45);vec3 rc=mix(vec3(.30,.29,.285),vec3(.62,.63,.65),vn(p*.35)*.7+.2);c=mix(c,rc/PI*(E*max(n0.y*0.+dot(n0,L),0.)+am),r);}
       if(rk>.001){vec3 rc=rcol/PI*(E*max(dot(rnv,L),0.)+ambient(rnv,sky)+lamps(P,rnv));float dust=smoothstep(.55,.85,rnv.y+(rn-.5)*.5)*(.55+.4*uFresh);c=mix(c,mix(rc,c,dust),rk);}
       float far=smoothstep(uTreeFar*.55,uTreeFar,D);float mid_=1.-nw;float cf=max(far,mid_);if(cf>.01&&tree>.02){
