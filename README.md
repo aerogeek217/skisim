@@ -34,6 +34,9 @@ You can change how easily you fall in Settings, under Realism. Each mode remembe
 - Take a hot dog cart down the mountain and throw hot dogs at people, or borrow the horse and sleigh and throw presents instead.
 - Unhook your chair in the middle of a lift ride and sled down the hill on it.
 - Set a booby trap on the trail: a tripwire, a hidden pit, a patch of ice, a net that hauls people up into a tree, or a snowball cannon. Then hide in the trees and watch. If somebody sees you setting it, they'll be furious, and your traps work on you too.
+- Yodel at the top of a steep slope and you'll start an avalanche. Then get out of its way.
+- Grab a snow gun and point it at the lift line. Anybody who stands there too long turns into a snowman.
+- Swap the marks on the trail signs, so the easy runs look hard and the hard ones look easy, and see who believes them.
 - Open the menu and look at the Wanted posters. Pick one and you're taken straight to whatever's on it.
 - Cause enough trouble and patrol comes after you, first on skis, then on snowmobiles, then in a helicopter. Lose them, or lose your lift pass.
 
@@ -56,6 +59,10 @@ If you'd like the chaos without the gore, turn off "Blood and broken bones" in S
 | Borrow the helicopter | Or the horse and sleigh |
 | --- | --- |
 | ![Patrol's helicopter flying over the trees with a skier hanging from its hook](docs/pictures/helicopter.jpg) | ![A horse pulling a red sleigh across the snow while the driver throws a present](docs/pictures/sleigh.jpg) |
+
+| Start an avalanche | Turn people into snowmen |
+| --- | --- |
+| ![An avalanche rolling down the slope toward a few skiers](docs/pictures/avalanche.jpg) | ![Two snowmen wearing scarves in a lift line, with skiers trying to shield themselves from a snow gun](docs/pictures/snowmen.jpg) |
 
 ![A skier caught in a rope net, hanging from a tree over the trail](docs/pictures/net.jpg)
 

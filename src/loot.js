@@ -15,7 +15,7 @@ Object.assign(SPEC, {
 });
 Object.assign(MASS, { copter: 14, cart: .8, horse: 6, chair: .7 }); Object.assign(HULL, { copter: [[-.9, 1.05], [.9, 1.05], [3.6, .4], [5.5, .4]], cart: [[-.3, .62], [.4, .55]], horse: [[-.7, .5], [.5, .5], [3.3, .85]], chair: [[0, .85]] });
 BEASTS.horse = { a: 'a horse-drawn sleigh', T: 'Horse-drawn sleigh', voice: 'horse', fur: .038, w: .07, hoops: [[1, [0, 1.42, -.22], [0, 0, 1], .62], [1, [0, 1.42, .26], [0, 0, 1], .62], [1, [0, 1.42, -.60], [0, .40, 1], .62]], seat: [0, 1.8, 0], foot: [.4, 1, 0], rein: [3, .075, 1.75, -1.42] };
-export const LOOT = { copter: 'Patrol helicopter', cart: 'Hot dog cart', horse: 'Horse-drawn sleigh', chair: 'Loose lift chair' };
+export const LOOT = { copter: 'Patrol helicopter', cart: 'Hot dog cart', horse: 'Horse-drawn sleigh', chair: 'Loose lift chair', blower: 'Snow gun' };
 const FAST = { ...SPEC.horse, top: 22, acc: 15 };
 // ---- what they're made of ----
 const RED = '#b3221a', GOLD = '#d2a045', CREAM = '#efe6d0', DK = '#23262b', SNOW = '#e8edf2';

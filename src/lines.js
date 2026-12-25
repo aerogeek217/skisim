@@ -50,3 +50,10 @@ export const DOG = ['Ooh, lunch!', 'No onions? Really?', 'Best mountain ever!', 
 export const DOGGED = ['Ow! Was that a hot dog?', 'Right in the goggles!', 'There’s mustard in my EYE!', 'I’m a vegetarian!'];
 export const GIFT = ['For me?', 'Aww, you shouldn’t have!', 'It’s socks. It’s always socks.', 'Merry whatever-this-is!'];
 export const GIFTED = ['Ow! What’s in there, a bowling ball?', 'Who throws a present?', 'I’m sending that back!', 'That’s not how you give a gift!'];
+Object.assign(TRAP, { slide: ['Not agaaaain!', 'Is this the blue run?', 'I’m swimming! I’m SWIMMING!', 'Who YODELED?', 'Save my poles!'], dug: ['A little help?', 'I can’t feel my everything.', 'Has anybody seen my legs?', 'I’d like my money back.', 'Is it over?'], sign: ['That was NOT an easy run!', 'The sign LIED!', 'Easy, my foot!', 'I’m writing to the resort!', 'I want to speak to the sign!'] });
+export const FOOLED = ['Oh good, an easy one.', 'Easy? I can do easy!', 'Come on, kids, it’s the bunny hill!', 'See? The sign says it’s easy.', 'Finally, something gentle.'];
+export const SCARED = ['A black run? I thought this was the bunny hill!', 'I’m NOT going down that.', 'Wait, the kids’ area is WHAT?', 'Oh no. Oh no no no.', 'Tell my family I tried.'];
+export const SIGNED = ['Hey! Leave that sign alone!', 'Um, that’s not right, is it?', 'Are you allowed to do that?', 'I saw that!'];
+export const SNOWED = ['Hey! Turn that off!', 'Cold! Cold! COLD!', 'What are you DOING?', 'Pfft! Stop it!', 'It’s in my jacket!'];
+export const FROZEN = ['Mmmf! Mmf mmmf!', 'Hello? Who turned out the lights?', 'It’s actually pretty cozy in here.', 'Is that my nose?', 'Why does it smell like carrots?', 'Do NOT let any dogs near me.'];
+TRAP.scared = ['Wait, that was the EASY one?', 'I fell down the bunny hill!', 'It wasn’t even steep!', 'That’s the scariest easy run I’ve ever skied!'];
