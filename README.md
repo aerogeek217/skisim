@@ -8,6 +8,8 @@ A skiing and snowboarding simulator set at Breckenridge, Colorado. There's no sc
 
 ![Skiing Cashier with a ski school close behind](docs/pictures/company.jpg)
 
+![Plowing through a lift line, with skiers and snowboards in the air](docs/pictures/pileup.jpg)
+
 | Peak 8 base | You might run into someone |
 | --- | --- |
 | ![Lift line at the Peak 8 base](docs/pictures/peak-8-base.jpg) | ![A yeti standing on a groomed run](docs/pictures/yeti.jpg) |
@@ -44,6 +46,8 @@ You can change any of these in Settings. Game controllers and touch screens work
 - The real mountain, from Peak 6 to Peak 10, with its named runs and all 33 lifts. You can ride every one of them.
 - Skis and snowboards, which handle differently, on powder, packed snow or hardpack.
 - Rollers and bumps that send you flying if you hit them with some speed.
+- People you can plow into. They scream, tumble, lose their skis and knock each other over, then get up and tell you what they think. You can turn this off in Settings.
+- Lift ropes, signs, ski racks and snowmen that all come apart when you hit them, and trees that whip, crack and dump their snow on you.
 - Sunrise to starlight, with weather you can change whenever you like.
 - Plenty of other skiers and riders, ski school groups, lift crews, ski patrol, groomers and an avalanche dog.
 - Foxes, snowshoe hares, mountain goats, moose and a grizzly bear.
@@ -73,8 +77,9 @@ That writes `dist/breckenridge.html`. If you change any shaders, run `npm run ch
 - Distant mountains from Mapzen Terrain Tiles
 - Textures from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com)
 - Built with [three.js](https://threejs.org)
+- Voices, breaking branches and other knocks from [Freesound](https://freesound.org) and [OpenGameArt](https://opengameart.org), all in the public domain
 - Fonts: National Park, Holtwood One SC, Nothing You Could Do and Caveat
 
-The licenses for three.js and the fonts are in [`licenses`](licenses).
+The licenses for three.js and the fonts are in [`licenses`](licenses), along with a list of every recording and who made it.
 
 This is a fan project. It isn't affiliated with or endorsed by Breckenridge Ski Resort. Don't use it to find your way around the real mountain.

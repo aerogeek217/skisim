@@ -1,0 +1,63 @@
+Voices, breaking branches, rustling leaves and thumps
+=====================================================
+The recordings in src/sounds.mp3 were cut from these files. Every one of them was released into the public domain by its author under Creative Commons Zero (CC0 1.0), https://creativecommons.org/publicdomain/zero/1.0/
+Nobody has to be credited for them, but thank you to everyone here.
+
+From OpenGameArt.org
+  "15 vocal male strain/hurt/pain/jump sounds", shared by qubodup: https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+  "20 Rustles of dry leaves", shared by qubodup: https://opengameart.org/content/20-rustles-dry-leaves
+  "35 wooden cracks/hits/destructions", shared by qubodup: https://opengameart.org/content/35-wooden-crackshitsdestructions
+  "75 CC0 breaking / falling / hit sfx", shared by rubberduck: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  "Are you crazy?!", shared by nocturnalvanguard: https://opengameart.org/content/are-you-crazy
+  "Do you remember laughter?", shared by supergeek: https://opengameart.org/content/do-you-remember-laughter
+  "Female Exasperated Yell", shared by nocturnalvanguard: https://opengameart.org/content/female-exasperated-yell
+  "Female Hurt Grunts & Groans", shared by nocturnalvanguard: https://opengameart.org/content/female-hurt-grunts-groans
+  "Female Scream 1", shared by nocturnalvanguard: https://opengameart.org/content/female-scream-1
+  "Girly Scream", shared by ferk: https://opengameart.org/content/girly-scream
+  "Male Grunt/Yelling sounds", shared by haeldb: https://opengameart.org/content/male-gruntyelling-sounds
+  "Pain sounds by EmoPreben", shared by emopreben: https://opengameart.org/content/pain-sounds-by-emopreben
+
+From Freesound.org
+  57204, by Jace: https://freesound.org/s/57204/
+  93775, by rdneubauer: https://freesound.org/s/93775/
+  139952, by ecfike: https://freesound.org/s/139952/
+  164472, by deleted_user_2104797: https://freesound.org/s/164472/
+  167080, by Julien_Matthey: https://freesound.org/s/167080/
+  167081, by Julien_Matthey: https://freesound.org/s/167081/
+  169810, by missozzy: https://freesound.org/s/169810/
+  169811, by missozzy: https://freesound.org/s/169811/
+  203594, by insanity54: https://freesound.org/s/203594/
+  203976, by thatbennyguy: https://freesound.org/s/203976/
+  208893, by peridactyloptrix: https://freesound.org/s/208893/
+  218318, by SpliceSound: https://freesound.org/s/218318/
+  219719, by mariateresa_garcia: https://freesound.org/s/219719/
+  222545, by queen_westeros: https://freesound.org/s/222545/
+  235592, by tcrocker68: https://freesound.org/s/235592/
+  241547, by Reitanna: https://freesound.org/s/241547/
+  241550, by Reitanna: https://freesound.org/s/241550/
+  242622, by Reitanna: https://freesound.org/s/242622/
+  242623, by Reitanna: https://freesound.org/s/242623/
+  242902, by Reitanna: https://freesound.org/s/242902/
+  261419, by Archeos: https://freesound.org/s/261419/
+  323438, by Alivvie: https://freesound.org/s/323438/
+  351422, by Diramus: https://freesound.org/s/351422/
+  354103, by Bini_trns: https://freesound.org/s/354103/
+  397673, by amoyssiadis: https://freesound.org/s/397673/
+  400183, by tomattka: https://freesound.org/s/400183/
+  433921, by Kalibrk: https://freesound.org/s/433921/
+  449702, by DigestContent: https://freesound.org/s/449702/
+  452570, by kyles: https://freesound.org/s/452570/
+  457528, by Breviceps: https://freesound.org/s/457528/
+  474557, by zeteny_zpx: https://freesound.org/s/474557/
+  496904, by DanielCraig909: https://freesound.org/s/496904/
+  538422, by Rosa-Orenes256: https://freesound.org/s/538422/
+  538888, by AGFX: https://freesound.org/s/538888/
+  551038, by Noetech: https://freesound.org/s/551038/
+  569485, by Sheyvan: https://freesound.org/s/569485/
+  639864, by owstu: https://freesound.org/s/639864/
+  719053, by unfa: https://freesound.org/s/719053/
+  743350, by qubodup: https://freesound.org/s/743350/
+  743351, by qubodup: https://freesound.org/s/743351/
+  813308, by qubodup: https://freesound.org/s/813308/
+  813310, by qubodup: https://freesound.org/s/813310/
+  850699, by IENBA: https://freesound.org/s/850699/
