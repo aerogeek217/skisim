@@ -32,7 +32,7 @@ export const RESORTS = {
   zermatt: {
     id: 'zermatt', name: 'Zermatt', state: 'Switzerland', tz: 1, up: 1300, tag: 'Under the Matterhorn', sum: 'Long red runs, glaciers and the most famous peak in the Alps', tint: '#27506b', sky: ['#2f6596', '#f6c7a4'], euro: 1,
     places: [['Zermatt village', -440, -3920], ['Findeln', 1610, -3440], ['Furi', -1250, -2490], ['Riffelberg', 440, -1530], ['Trockener Steg', -1990, 860]], bases: 3,
-    open: [-2060, 800, -2.0, 1.8], face: 3.14, first: 'Matterhorn Express', wood: /Findeln|Matterhorn Express|Riffelberg|Blauherd/, tram: [.55, .56, .57],
+    open: [-2060, 800, -2.0, 1.8, -1.1], face: 3.14, first: 'Matterhorn Express', wood: /Findeln|Matterhorn Express|Riffelberg|Blauherd/, tram: [.55, .56, .57],
     paint: { 'Matterhorn Express': '#7b2d23', 'Riffelberg Express': '#27405c', Gifthittli: '#39505f', Hirli: '#2c4a63', Furggsattel: '#5d6b76', Patrullarve: '#8c2f22', Kumme: '#4b5963' },
     map: { up: [0, 1], r: [-5150, 7500], t: [-6750, 5550], k: .47, low: 2850, tall: .8, line: 'Rothorn, Gornergrat, Schwarzsee and the Klein Matterhorn' },
     town: [-300, -4700], owner: 'the lift company',

@@ -80,7 +80,7 @@ export class Chaos {
     }
   }
   thump(b, s, v) { if (b.st !== 'fly' || this.t - b.noise < .3) return; b.noise = this.t; const c = b.d.c; this.g.audio.sfx('th', { at: c, g: clamp(v * .12, .2, 1) }); if (v > 3) this.voice(b, 'o', { at: c, g: .8 }); if (s && s.c) this.g.treeHit(s, v, b.d.v.x, b.d.v.z, c.y); }
-  puff(c, v, n, big) { const S = this.g.spray, gy = this.h(c.x, c.z); for (let i = 0; i < n; i++) { const a = R() * TAU, k = .6 + R() * 2.4, pf = R() < .34 ? 1 : 0; S.emit(c.x + Math.cos(a) * .3, Math.max(gy + .05, c.y - .6 + R() * .6), c.z + Math.sin(a) * .3, v.x * .4 + Math.cos(a) * k, .7 + R() * 2.4, v.z * .4 + Math.sin(a) * k, pf ? .12 + R() * .2 : .01 + R() * .022, .6 + R() * .9, pf, gy); } }
+  puff(c, v, n, big) { n = Math.min(n, 200); const S = this.g.spray, gy = this.h(c.x, c.z); for (let i = 0; i < n; i++) { const a = R() * TAU, k = .6 + R() * 2.4, pf = R() < .34 ? 1 : 0; S.emit(c.x + Math.cos(a) * .3, Math.max(gy + .05, c.y - .6 + R() * .6), c.z + Math.sin(a) * .3, v.x * .4 + Math.cos(a) * k, .7 + R() * 2.4, v.z * .4 + Math.sin(a) * k, pf ? .12 + R() * .2 : .01 + R() * .022, .6 + R() * .9, pf, gy); } }
   // ---- one person who's been knocked over ----
   live(b, dt, pl) {
     b.t += dt; if (b.st === 'ball') { b.D = Math.hypot(b.x - this.c.x, b.z - this.c.z); return; } const g = this.g, d = b.d, c = this.c, far = Math.hypot((b.st === 'fly' ? d.c.x : b.x) - c.x, (b.st === 'fly' ? d.c.z : b.z) - c.z); b.D = far; for (const k of b.k) if (k.on) { const h = k.step(dt, this.h, b.N); if (h > 2.2 && far < 30 && this.t > (b.clk || 0)) { b.clk = this.t + .22; g.audio.sfx('cl', { at: k.p, g: clamp(h * .05, .08, .4), r: k.kind === 'pole' ? 1.4 : 1 }); } }
