@@ -171,3 +171,20 @@ html:not(.cz) .tRoll,html.rd .tRoll{display:none}
 .tc .prompt{gap:calc(var(--u)*12);flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(var(--u)*600)}
 @media (max-aspect-ratio:1/1){.tc .prompt{max-width:96vw}.tc .say{bottom:max(calc(var(--u)*440),var(--pt,0px))}}
 .card.shy{opacity:0!important}
+.errand{left:calc(var(--u)*30);top:calc(var(--u)*102);width:calc(var(--u)*290);height:calc(var(--u)*var(--eh,100));transform:rotate(-1.1deg);transform-origin:50% 0;color:#2b3036;filter:drop-shadow(0 calc(var(--u)*4) calc(var(--u)*7) rgba(0,0,0,.4));pointer-events:none}
+.errand.hide{transform:rotate(-6deg) translateY(calc(var(--u)*-60))}
+.errand .bg{position:absolute;inset:0}
+.errand .t{position:absolute;left:calc(var(--u)*20);top:calc(var(--u)*19);line-height:calc(var(--u)*26);white-space:nowrap;font-family:"Holtwood One SC",serif;color:#7d2a1c}
+.errand .c{position:absolute;right:calc(var(--u)*20);top:calc(var(--u)*21);font:700 calc(var(--u)*19)/calc(var(--u)*24) "National Park",sans-serif;font-variant-numeric:tabular-nums}
+.errand .l{position:absolute;left:calc(var(--u)*20);right:calc(var(--u)*18);top:calc(var(--u)*47);font:500 calc(var(--u)*16.5)/calc(var(--u)*22) "National Park",sans-serif}
+.errand .d{position:absolute;left:calc(var(--u)*26);right:calc(var(--u)*40);bottom:calc(var(--u)*21);height:calc(var(--u)*3);border-radius:9px;background:repeating-linear-gradient(90deg,#8b8474 0 calc(var(--u)*7),transparent 0 calc(var(--u)*12))}
+.errand .d i{position:absolute;top:50%;width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;transform:translate(-50%,-50%);transition:left .14s linear;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.errand .d .you{background:#c23a28;z-index:1}.errand .d .foe{background:#2f6fa8}
+.errand .d b{position:absolute;right:calc(var(--u)*-22);bottom:calc(var(--u)*-6);width:calc(var(--u)*19);height:calc(var(--u)*14);background:conic-gradient(#17191d 25%,#f6f2e6 0 50%,#17191d 0 75%,#f6f2e6 0) 0 0/calc(var(--u)*9.5) calc(var(--u)*7);outline:1px solid rgba(0,0,0,.4)}
+.errand .p{position:absolute;left:calc(var(--u)*20);right:calc(var(--u)*20);bottom:calc(var(--u)*16);height:calc(var(--u)*12);border-radius:calc(var(--u)*7);background:rgba(60,50,35,.22);overflow:hidden}
+.errand .p i{display:block;height:100%;width:0;background:#3d8450;border-radius:inherit;transition:width .3s}
+.count{left:50%;top:24%;transform:translateX(-50%)}
+.count.pop{animation:cpop .8s ease-out}
+@keyframes cpop{0%{transform:translateX(-50%) scale(1.7);opacity:0}18%{transform:translateX(-50%) scale(.94);opacity:1}30%{transform:translateX(-50%) scale(1)}100%{transform:translateX(-50%) scale(1)}}
+.inrp .errand,.inrp .count{opacity:0!important}
+@media (max-aspect-ratio:1/1){.errand{left:50%;margin-left:calc(var(--u)*-145);top:calc(var(--u)*88)}.tc .errand{top:calc(var(--u)*150)}}

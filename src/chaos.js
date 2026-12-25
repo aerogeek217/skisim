@@ -108,7 +108,7 @@ export class Chaos {
   }
   at(b) { return { x: b.x, y: b.y + 1.5, z: b.z }; }
   startGear(b) { this.stance(b, b.P0, 1); b.st = 'gear'; b.t = 0; }
-  home(b) { b.t = 0; if (b.kind === 'ride' && !b.ref) { const a = this.g.people.hire(b); if (a) { b.ref = a; b.kind = 'agent'; } } if (b.kind === 'agent') return this.finish(b); b.st = b.kind === 'line' || b.kind === 'ride' ? 'stay' : 'home'; }
+  home(b) { b.t = 0; if (b.kind === 'ride' && !b.ref) { const a = this.g.people.hire(b); if (a) { b.ref = a; b.kind = 'agent'; } } if (b.kind === 'agent' || b.ref?.racer) return this.finish(b); b.st = b.kind === 'line' || b.kind === 'ride' ? 'stay' : 'home'; }
   stroll(b, x, z, dt, stop) { const dx = x - b.x, dz = z - b.z, D = Math.hypot(dx, dz); if (D < stop) return true; const w = Math.atan2(dx, -dz), e = near(w - b.yaw); b.yaw += clamp(e, -3.4 * dt, 3.4 * dt); const v = 1.35 * clamp(1.4 - Math.abs(e), .1, 1); b.x += dx / D * v * dt; b.z += dz / D * v * dt; b.y = this.h(b.x, b.z); b.ph += dt * 5.6 * (v / 1.35); return false; }
   // back on their feet: walking, waving, shaking a fist, or on their skis again
   stance(b, s, still) {
