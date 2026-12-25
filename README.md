@@ -1,6 +1,6 @@
 # Skisim
 
-A skiing and snowboarding simulator with four real resorts: Breckenridge, Granite Peak, Jackson Hole and Zermatt. There's no score and no clock. You pick a run, take in the view, and ride the lift back up.
+A skiing and snowboarding simulator with four real resorts: Breckenridge, Granite Peak, Jackson Hole and Zermatt. There's no score and no clock. You pick a run, take in the view, and ride the lift back up. Or you steal a snowmobile and see how long you can outrun ski patrol.
 
 ![The Matterhorn from above Trockener Steg at Zermatt](docs/pictures/zermatt.jpg)
 
@@ -10,7 +10,31 @@ A skiing and snowboarding simulator with four real resorts: Breckenridge, Granit
 
 ![Skiing Cashier with a ski school close behind](docs/pictures/company.jpg)
 
+## Just ski, or go crazy
+
+You choose when you start, and you can switch any time from the menu.
+
+**Just ski** is a normal day on the mountain. Nobody chases you, and a fall is just a fall.
+
+**Go crazy** is the other kind of day:
+
+- Plow into people. They scream, tumble, lose their skis and knock each other over, then get up and tell you what they think.
+- Hit something hard and you'll fly, lose your gear and break a few bones. An x-ray shows you which ones, and ski patrol comes to get you with the sled. You can always press X to get straight back on your feet.
+- Take any snowmobile, snowcat or rescue sled you find, even if somebody's using it.
+- Press F to roll up into a giant snowball that picks up everyone in its way.
+- Cause enough trouble and patrol comes after you, first on skis, then on snowmobiles, then in a helicopter. Lose them, or lose your lift pass.
+
+If you'd like the chaos without the gore, turn off "Blood and broken bones" in Settings.
+
+![Running from ski patrol on a stolen snowmobile](docs/pictures/chase.jpg)
+
+| Become a snowball | Find out what you broke |
+| --- | --- |
+| ![A giant snowball with skiers and snowboarders stuck in it](docs/pictures/snowball.jpg) | ![An x-ray of a skier in mid-crash, with seven breaks circled](docs/pictures/x-ray.jpg) |
+
 ![Plowing through a lift line, with skiers and snowboards in the air](docs/pictures/pileup.jpg)
+
+## The other resorts
 
 | Jackson Hole | Granite Peak |
 | --- | --- |
@@ -35,7 +59,9 @@ A computer with a real graphics card will give you the best picture. The game pi
 | S or down arrow | Slow down |
 | Space | Jump, or get up after a fall |
 | Shift | Grab (in the air) |
-| E | Ride a lift, or say hi |
+| E | Ride a lift, take a snowmobile, or say hi |
+| F | Become a snowball (only in Go crazy) |
+| X | Get back on your feet, right where you are |
 | B | Safety bar |
 | C | Change camera |
 | M | Trail map |
@@ -58,7 +84,7 @@ You can change any of these in Settings. Game controllers and touch screens work
 - Smooth groomed runs, half-groomed runs, bumps, and powder nobody has touched. Which runs are groomed is our best guess, not the resort's nightly report.
 - Skis and snowboards, which handle differently, on powder, packed snow or hardpack.
 - Rollers and bumps that send you flying if you hit them with some speed.
-- People you can plow into. They scream, tumble, lose their skis and knock each other over, then get up and tell you what they think. You can turn this off in Settings.
+- Terrain parks at every resort, with rails and boxes you can hop onto and slide.
 - Lift ropes, signs, ski racks and snowmen that all come apart when you hit them, and trees that whip, crack and dump their snow on you.
 - Sunrise to starlight, with weather you can change whenever you like.
 - Plenty of other skiers and riders, ski school groups, lift crews, ski patrol, groomers and an avalanche dog.
