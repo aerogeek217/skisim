@@ -15,7 +15,7 @@ L.push([HD, HL, .655, 1], [HD, HR, .655, 1], [KL, KR, .16, 1], [FL, FR, .16, 1],
 const a0 = V(), a1 = V(), a2 = V(), a3 = V(), a4 = V(), mid = V(), top = V();
 export class Doll {
   constructor() { this.p = new Float64Array(NP * 3); this.o = new Float64Array(NP * 3); /* where each point is drawn, and where it was one step ago */ this.q = new Float64Array(NP * 3); this.p0 = new Float64Array(NP * 3); this.ca = V(); this.cb = V(); this.acc = 0; this.slow = 0; this.sc = 1; this.tie = 0; /* what's broken: knees, feet and arms, left then right */ this.bk = new Uint8Array(6); this.c = V(); this.v = V(); this.n = V(0, 1, 0); this.reset(); }
-  reset() { this.slow = 0; this.acc = 0; this.t = 0; this.rest = 0; this.hitV = 0; this.solid = 0; this.touch = 0; this.speed = 0; this.gx = this.gz = this.gy = 0; this.air = 0; this.sink = .05; }
+  reset() { this.slow = 0; this.acc = 0; this.t = 0; this.rest = 0; this.hitV = 0; this.solid = 0; this.touch = 0; this.speed = 0; this.gx = this.gz = this.gy = 0; this.air = 0; this.sink = .05; this.flow = null; }
   // stand someone up at (x, y, z) facing yaw, leaning over by `lean`, already moving with velocity v
   start(x, y, z, yaw, lean, crouch, vx, vy, vz, sc = 1) {
     this.reset(); this.sc = sc; const fx = Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx, cl = Math.cos(lean), sl = Math.sin(lean), P = this.p, O = this.o, dt = 1 / 90;
@@ -40,13 +40,14 @@ export class Doll {
     if (this.slow) { this.slow = 0; this.c.copy(this.cb); } this.move(dt, h, n, stiff, solids, fine);
   }
   move(dt, h, n, stiff, solids, fine) {
-    const N = dt > .02 ? 3 : 2, q = Math.min(dt, .05) / N, P = this.p, O = this.o, s = this.sc, r = q / this.dt0; this.n.copy(n); this.t += dt; this.hitV *= Math.exp(-dt * 6); let ground = 0; const c0 = this.c.x, c2 = this.c.z, g0 = h(c0, c2), sx = -n.x / n.y, sz = -n.z / n.y; this.gy = g0;
+    const N = dt > .02 ? 3 : 2, q = Math.min(dt, .05) / N, P = this.p, O = this.o, s = this.sc, r = q / this.dt0; this.n.copy(n); this.t += dt; this.hitV *= Math.exp(-dt * 6); let ground = 0; const c0 = this.c.x, c2 = this.c.z, g0 = h(c0, c2), sx = -n.x / n.y, sz = -n.z / n.y; this.gy = g0; const F = this.flow; if (F) this.t = Math.min(this.t, 1.6);
     // snow slows you down more the longer you slide, so nobody slides forever
-    const mu = .34 + Math.min(1.1, Math.max(0, this.t - 1.6) * .2) + stiff * .4;
+    const mu = F ? .05 : .34 + Math.min(1.1, Math.max(0, this.t - 1.6) * .2) + stiff * .4;
     for (let k = 0; k < N; k++) {
       const f = k ? 1 : r, dr = Math.exp(-q * .12);
       for (let j = 0; j < NP * 3; j += 3) { const vx = (P[j] - O[j]) * f * dr, vy = (P[j + 1] - O[j + 1]) * f * dr - G * q * q, vz = (P[j + 2] - O[j + 2]) * f * dr; O[j] = P[j]; O[j + 1] = P[j + 1]; O[j + 2] = P[j + 2]; P[j] += vx; P[j + 1] += vy; P[j + 2] += vz; }
       this.dt0 = q;
+      if (F) this.wash(F, q, g0, c0, c2, sx, sz);
       for (let it = 0; it < 4; it++) for (let e = 0; e < L.length; e++) { const c = L[e], a = c[0] * 3, b = c[1] * 3, x = P[b] - P[a], y = P[b + 1] - P[a + 1], z = P[b + 2] - P[a + 2], d = Math.sqrt(x * x + y * y + z * z) || 1e-6, w = c[2] * s; if (c[3] === 1 ? d >= w : c[3] === 2 ? d <= w : false) continue; const ia = INV[c[0]], ib = INV[c[1]], m = (d - w) / d / (ia + ib) * (c[3] ? .5 : 1); P[a] += x * m * ia; P[a + 1] += y * m * ia; P[a + 2] += z * m * ia; P[b] -= x * m * ib; P[b + 1] -= y * m * ib; P[b + 2] -= z * m * ib; }
       if (this.tie) { const a = FL * 3, b = FR * 3, x = P[b] - P[a], y = P[b + 1] - P[a + 1], z = P[b + 2] - P[a + 2], d = Math.sqrt(x * x + y * y + z * z) || 1e-6, m = (d - .52 * s) / d * .5; P[a] += x * m; P[a + 1] += y * m; P[a + 2] += z * m; P[b] -= x * m; P[b + 1] -= y * m; P[b + 2] -= z * m; }
       // knees bend forwards: keep them on the front side of the line from hip to foot
@@ -61,6 +62,12 @@ export class Doll {
     }
     this.where(); this.air = ground ? 0 : this.air + dt; this.rest = this.speed < .45 && ground ? this.rest + dt : 0;
   }
+  // Moving snow has hold of you. It drags whatever's under its surface along with it, quicker near the top than at the bottom, so it rolls you over and over, and it won't let you sink or float for long
+  wash(F, q, g0, c0, c2, sx, sz) {
+    const P = this.p, O = this.o, t = F.t = (F.t || 0) + q, s = this.sc, m = F.v * .22, sl = sx * F.vx + sz * F.vz; for (let i = 0, j = 0; i < NP; i++, j += 3) {
+      const hi = P[j + 1] - (g0 + sx * (P[j] - c0) + sz * (P[j + 2] - c2)), u = F.d * 1.25 - hi; if (u <= 0) { /* thrown clear of it, but still in the rush of air and powder on top */ const a = 1 - Math.exp(-q * 1.6); O[j] += (P[j] - F.vx * q - O[j]) * a; O[j + 1] += F.v * .6 * q * q; O[j + 2] += (P[j + 2] - F.vz * q - O[j + 2]) * a; continue; } const a = 1 - Math.exp(-q * F.k * Math.min(1, .25 + u / .5)), k = .86 + .32 * Math.min(1, Math.max(0, hi / F.d)), w = t * (4 + F.v * .18) + F.s + i * 1.9;
+      const vx = F.vx * k + Math.sin(w) * m, vz = F.vz * k + Math.cos(w * .83 + 1) * m, vy = sl * k + G / F.k + (F.d * (.62 + .42 * Math.sin(t * 2.1 + F.s) + F.up * .3) * s - hi) * 2.6 + Math.sin(w * 1.21 + 2) * m * .8;
+      O[j] += (P[j] - vx * q - O[j]) * a; O[j + 1] += (P[j + 1] - vy * q - O[j + 1]) * a; O[j + 2] += (P[j + 2] - vz * q - O[j + 2]) * a; } }
   // push point i out of an upright post; returns how hard it hit
   post(i, x, z, r, q) { const P = this.p, O = this.o, j = i * 3, dx = P[j] - x, dz = P[j + 2] - z, d = Math.hypot(dx, dz); if (d >= r || d < 1e-5) return 0; const nx = dx / d, nz = dz / d, vx = P[j] - O[j], vz = P[j + 2] - O[j + 2], vn = vx * nx + vz * nz; P[j] = x + nx * r; P[j + 2] = z + nz * r; if (vn < 0) { O[j] = P[j] - (vx - vn * nx * 1.25) * .9; O[j + 2] = P[j + 2] - (vz - vn * nz * 1.25) * .9; return -vn / q; } O[j] = P[j] - vx; O[j + 2] = P[j + 2] - vz; return 0; }
   // a pole swings from its strap, trails behind when you're moving, and lies on the snow instead of going through it

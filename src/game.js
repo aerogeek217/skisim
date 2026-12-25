@@ -88,6 +88,8 @@ export class Game {
   go(x, z, yaw, say, then) { this.fadeTo(() => { if (Math.hypot(x - this.pl.p.x, z - this.pl.p.z) > 150) this.heat.clear(); this.crash.reset(); this.put(x, z, yaw); then && then(); say && this.emit('say', say); }); }
   // ran into something without skiing into it
   smash(q, nx, nz, cause, T) { if (this.rp) return; const pl = this.pl; pl.ev.length = 0; pl.smash(q, nx, nz, cause, T); for (const [e, d] of pl.ev) this.plEvent(e, d); pl.ev.length = 0; }
+  // knocked off your feet, without anything getting broken
+  tumble(q, x, y, z, how) { if (this.rp) return; const pl = this.pl; pl.ev.length = 0; pl.fall(q, x, y, z, how); for (const [e, d] of pl.ev) this.plEvent(e, d); pl.ev.length = 0; }
   put(x, z, yaw) { this.ball.stop(); this.drive.reset(); this.rides.on = null; this.rides.fade = 0; this.guide = null; this.pl.place(x, z, yaw); this.cams.cut(); this.replay.clear(); this.moved(); }
   // a spot clear of trees, posts and walls
   free(q) { for (let k = 0; k < 6; k++) { this.w.forest.around(q.x, q.z, 2.6, (x, z, h, k) => { const a = q.x - x, b = q.z - z, d = Math.hypot(a, b) || .01, r = .6 + core(k, h); if (d < r) { q.x = x + a / d * r; q.z = z + b / d * r; } }); outOfWalls(this, q, .9); } return q; }

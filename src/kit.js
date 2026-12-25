@@ -78,7 +78,7 @@ void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;int k=int(vC.a+.5);vec3
  else if(k==5){em=a*(uNight*.35+.0);a=mix(a,vec3(.8),.5);}
  else if(k==22){vec3 R=reflect(-V,n);float nv=max(dot(n,V),0.),fr=.07+.93*pow(1.-nv,5.);vec3 T=normalize(-V+n*-.25);vec3 gd=uGround*.32;vec3 bk=mix(gd,skyLum(normalize(vec3(T.x,max(T.y,.03),T.z))),smoothstep(-.10,.12,T.y));vec3 re=mix(gd,skyLum(normalize(vec3(R.x,max(R.y,.02),R.z))),smoothstep(-.06,.06,R.y));float in_=.55+.45*smoothstep(.0,.5,abs(vO.y+3.3));vec3 c=re*fr*1.15+bk*a*(.10+.34*nv)*in_;float s=pow(max(dot(R,uLDir),0.),900.)*8.;c+=mainLight(vP.y)*sunlit(vP,n)*s*.12;o=vec4(aerial(c,vP),1.);return;}
  else if(k==6){gl=.4+.6*surf(3,vU*.55,1.,1.,a,n);sp=.35;}
- else if(k==7){n=normalize(n+(vec3(vn(vP.xz*2.1),0.,vn(vP.zx*2.3+4.))-.5)*.13);vec3 E=mainLight(vP.y)*sunlit(vP,n);float nl=dot(n,uLDir);vec3 wr=vec3(.05,.085,.14);vec3 c=vec3(.88,.905,.93)/PI*(E*clamp((vec3(nl)+wr)/(1.+wr),0.,1.)+ambient(n,1.)+lamps(vP,n));o=vec4(aerial(c,vP),1.);return;}
+ else if(k==7){n=normalize(n+(vec3(vn(vP.xz*2.1),0.,vn(vP.zx*2.3+4.))-.5)*.13);vec3 E=mainLight(vP.y)*sunlit(vP,n);float nl=dot(n,uLDir);vec3 wr=vec3(.05,.085,.14);vec3 c=vec3(.88,.905,.93)/PI*(E*clamp((vec3(nl)+wr)/(1.+wr),0.,1.)+ambient(normalize(n+vec3(0.,.8,0.)),1.)+lamps(vP,n));o=vec4(aerial(c,vP),1.);return;}
  else if(k==8){gl=.3+.6*surf(10,vU*1.3,.6,.6,a,n);sp=.5;}
  else if(k==9){em=vec3(1.,.05,.02)*.25*(uNight+.15);}
  else if(k==10){em=a*.18*(uNight+.6);gl=.3;}

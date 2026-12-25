@@ -25,6 +25,7 @@ export class Player {
   event(k, d) { this.ev.push([k, d]); }
   fall(power, kx = 0, ky = 0, kz = 0, how = null) { this.grind = null; this.wob = 0;
     if (this.fallT > 0) return; this.fallT = .001; this.upT = 0; const D = this.doll, v = this.v, sp = v.length(); D.tie = this.gear === 'board' ? 1 : 0; D.fromPose(this.pose, v.x, v.y, v.z); if (how === 'slide') { /* your skis go out from under you and you slide along on your hip */ D.shove(-kx, -.3, -kz, .15, .5); D.shove(kx * .55, -1.1, kz * .55, 1.3, .6); D.spin(0, (Math.random() - .5) * 2.4, 0); if (this.near) this.near.x = 1e9; this.air = false; this.event('fall', power); return; }
+    if (how === 'swept') { /* moving snow takes your feet first */ if (this.near) this.near.x = 1e9; this.air = false; this.event('fall', power); return; }
     if (how === 'edge') { /* the snow grabs an edge and over you go */ D.shove(-v.x * .55, 0, -v.z * .55, .1, .4); ky += .6; }
     D.shove(kx, 1 + Math.min(2.5, power * .12) + ky, kz, 1.1); D.shove(-v.x * .4, 0, -v.z * .4, .1, .4); const q = sp > .1 ? sp : 1, W = this.wild ? 2.4 : 1, w = Math.min(5, sp * .3) * W; D.spin(v.z / q * w, (Math.random() - .5) * 5 * W, -v.x / q * w); if (this.near) this.near.x = 1e9; this.air = false; this.event('fall', power);
   }
@@ -38,7 +39,7 @@ export class Player {
     const side = Math.sign(q || st || 1), rx = Math.cos(this.yaw) * side, rz = Math.sin(this.yaw) * side; if (how === 'edge') this.fall(sp * .5, -rx * 1.6, .4, -rz * 1.6, 'edge'); else this.fall(sp * .4, rx * 2.6, 0, rz * 2.6, 'slide'); this.event('lost', how); return true;
   }
   // into something solid. When anything goes, you bounce off it like a cartoon
-  smash(q, nx, nz, cause, T) { if (this.fallT > 0) return; const k = Math.min(1, q / 14); this.fall(q, nx * q * .42 + (Math.random() - .5) * 2, 1.2 + q * .20, nz * q * .42 + (Math.random() - .5) * 2); this.event('smash', { q, nx, nz, cause, T, k, v: this.speed }); }
+  smash(q, nx, nz, cause, T) { if (this.fallT > 0) return; const k = Math.min(1, q / 14); if (cause === 'slide') this.fall(q, nx * 2, -1, nz * 2, 'swept'); else this.fall(q, nx * q * .42 + (Math.random() - .5) * 2, 1.2 + q * .20, nz * q * .42 + (Math.random() - .5) * 2); this.event('smash', { q, nx, nz, cause, T, k, v: this.speed }); }
   // is there a rail or a box right here to slide on, or to trip over?
   catch() {
     const p = this.p, v = this.v, e = this.easy; for (const r of this.rails) { if (Math.abs(p.x - r.cx) > 10 || Math.abs(p.z - r.cz) > 10) continue; const X = p.x - r.x, Z = p.z - r.z, s = X * r.ux + Z * r.uz; if (s < 0 || s > r.len) continue; const l = Z * r.ux - X * r.uz, al = Math.abs(l); if (al > .95) continue; const va = v.x * r.ux + v.z * r.uz, sp = Math.hypot(v.x, v.z), on = Math.abs(va) > sp * (e ? .76 : .88), ramp = s < r.wl, y = railY(r, s), dy = p.y - y;
