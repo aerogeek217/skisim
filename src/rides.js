@@ -12,7 +12,7 @@ export class Rides {
     const { L, s } = o, pl = this.pl, l = this.l; this.ev.length = 0; this.bar = 0; this.barWant = 0; this.cut = false; this.t0 = 0; pl.fallT = 0; pl.air = false; pl.v.set(0, 0, 0);
     if (!L.S) { this.on = { L, st: 'belt', s: 0, from: pl.p.clone(), yaw: pl.yaw, w: 0 }; return; }
     if (L.half) { this.on = { L, k: 0, st: 'wait', w: 3.4, W: 3.4, tOn: L.tOn, off: L.tOff, from: pl.p.clone(), yaw: pl.yaw, seat: 0, midOff: 0 }; this.ev.push('wait'); return; }
-    let tOn = L.tOn; if (s) for (let i = 0; i <= L.nS; i++) if (L.S[i * 5 + 4] === 1 && L.S[i * 5 + 3] >= s - 2) { tOn = i * L.dt; break; } let bk = 0, bw = 1e9; for (let k = 0; k < L.N; k++) { const w = ((tOn - l.carrierT(L, k)) % L.T + L.T) % L.T; if (w > 2.4 && w < bw) { bw = w; bk = k; } } this.on = { L, k: bk, st: 'wait', w: bw, W: bw, tOn, from: pl.p.clone(), yaw: pl.yaw, seat: this.seat(L), midOff: 0 }; this.ev.push('wait');
+    let tOn = L.tOn; if (s) for (let i = 0; i <= L.nS; i++) if (L.S[i * 5 + 4] === 1 && L.S[i * 5 + 3] >= s - 2) { tOn = i * L.dt; break; } let bk = 0, bw = 1e9; for (let k = 0; k < L.N; k++) { if (L.lost?.get(k) > l.time) continue; const w = ((tOn - l.carrierT(L, k)) % L.T + L.T) % L.T; if (w > 2.4 && w < bw) { bw = w; bk = k; } } this.on = { L, k: bk, st: 'wait', w: bw, W: bw, tOn, from: pl.p.clone(), yaw: pl.yaw, seat: this.seat(L), midOff: 0 }; this.ev.push('wait');
   }
   seat(L) { return L.k.key === 'cabin' ? 0 : L.seats === 1 ? 0 : L.seats % 2 ? 0 : -.27; }
   get riding() { return this.on && this.on.st !== 'wait'; }

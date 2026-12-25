@@ -40,3 +40,13 @@ export const TRAP = {
   ice: ['Why is there a skating rink here?', 'Whoa, whoa, WHOA!', 'They call this packed powder?', 'I can’t feel my edges!'],
   gun: ['Where did that come from?', 'We’re under attack!', 'Did that tree just shoot me?', 'Incoming!', 'Who has a CANNON?'],
 };
+Object.assign(TRAP, { hook: ['Put me DOWN!', 'This isn’t what I meant by a lift!', 'I can see my hotel!', 'Don’t let go, don’t let go!', 'Is this the VIP option?'] });
+export const HELI = ['Uh, can they fly that?', 'That’s not the pilot.', 'Is that allowed?'];
+export const WRECK = ['That was a four-million-dollar helicopter!', 'The helicopter. They crashed the HELICOPTER.', 'I’m not writing that one up.'];
+export const CART = ['Hey! That’s my cart!', 'My hot dogs!', 'Come back! You forgot the ketchup!'];
+export const HORSE = ['Hey! Bring back my horse!', 'Whoa! WHOA!', 'That horse is on a break!'];
+export const CHAIR = ['Isn’t that supposed to be up there?', 'Is that one of the lift chairs?', 'I’m waiting for the next one.'];
+export const DOG = ['Ooh, lunch!', 'No onions? Really?', 'Best mountain ever!', 'Free hot dog!', 'Is this all beef?'];
+export const DOGGED = ['Ow! Was that a hot dog?', 'Right in the goggles!', 'There’s mustard in my EYE!', 'I’m a vegetarian!'];
+export const GIFT = ['For me?', 'Aww, you shouldn’t have!', 'It’s socks. It’s always socks.', 'Merry whatever-this-is!'];
+export const GIFTED = ['Ow! What’s in there, a bowling ball?', 'Who throws a present?', 'I’m sending that back!', 'That’s not how you give a gift!'];

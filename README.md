@@ -30,6 +30,9 @@ You can change how easily you fall in Settings, under Realism. Each mode remembe
 - Annoy enough people and they'll form a mob and chase you down the mountain. Outrun them, get on a lift, or stop and say sorry. If they catch you, they'll take their gear back, roll you into a giant snowball and push you down the hill.
 - Sneak up on a yeti, an abominable snowman, a grizzly bear or the Hodag and throw a harness on it. It'll buck. Lean the way the signs tell you, hang on for a few seconds, and it's yours to ride.
 - Climb on a golden eagle at the top of a lift, take off, and drop what eagles drop on the people below.
+- Steal patrol's helicopter. You can drop explosive charges, or lower a hook and fly off with a few people hanging from it.
+- Take a hot dog cart down the mountain and throw hot dogs at people, or borrow the horse and sleigh and throw presents instead.
+- Unhook your chair in the middle of a lift ride and sled down the hill on it.
 - Set a booby trap on the trail: a tripwire, a hidden pit, a patch of ice, a net that hauls people up into a tree, or a snowball cannon. Then hide in the trees and watch. If somebody sees you setting it, they'll be furious, and your traps work on you too.
 - Open the menu and look at the Wanted posters. Pick one and you're taken straight to whatever's on it.
 - Cause enough trouble and patrol comes after you, first on skis, then on snowmobiles, then in a helicopter. Lose them, or lose your lift pass.
@@ -49,6 +52,10 @@ If you'd like the chaos without the gore, turn off "Blood and broken bones" in S
 | Start an argument | Get chased by a mob |
 | --- | --- |
 | ![Two skiers arguing on the slope, with speech bubbles over their heads](docs/pictures/argument.jpg) | ![An angry mob chasing a skier who's carrying stolen skis and snowboards](docs/pictures/mob.jpg) |
+
+| Borrow the helicopter | Or the horse and sleigh |
+| --- | --- |
+| ![Patrol's helicopter flying over the trees with a skier hanging from its hook](docs/pictures/helicopter.jpg) | ![A horse pulling a red sleigh across the snow while the driver throws a present](docs/pictures/sleigh.jpg) |
 
 ![A skier caught in a rope net, hanging from a tree over the trail](docs/pictures/net.jpg)
 
