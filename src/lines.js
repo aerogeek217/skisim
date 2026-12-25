@@ -57,3 +57,9 @@ export const SIGNED = ['Hey! Leave that sign alone!', 'Um, that’s not right, i
 export const SNOWED = ['Hey! Turn that off!', 'Cold! Cold! COLD!', 'What are you DOING?', 'Pfft! Stop it!', 'It’s in my jacket!'];
 export const FROZEN = ['Mmmf! Mmf mmmf!', 'Hello? Who turned out the lights?', 'It’s actually pretty cozy in here.', 'Is that my nose?', 'Why does it smell like carrots?', 'Do NOT let any dogs near me.'];
 TRAP.scared = ['Wait, that was the EASY one?', 'I fell down the bunny hill!', 'It wasn’t even steep!', 'That’s the scariest easy run I’ve ever skied!'];
+// a creature comes out of the woods
+export const BEAST = { yeti: ['YETI! It’s a YETI!', 'I told you it was real!', 'That is NOT a guy in a suit!'], abom: ['What IS that?', 'The mountain just stood up!', 'Everybody down the hill! NOW!'], grizzly: ['BEAR! BEAR!', 'Isn’t it supposed to be asleep?', 'Don’t run! No, wait. Run!'], hodag: ['It’s the HODAG!', 'My grandpa was right!', 'Watch the spikes!'] };
+// lifts
+export const PUSHED = ['What is WRONG with you?', 'Did you just PUSH somebody?', 'I’m sitting very, very still.', 'Please don’t push me. I’ve got kids.'], CABLE = ['The cable! THE CABLE!', 'Did that just… who DID that?', 'I’m never taking a lift again!', 'I KNEW these things weren’t safe!'], STUCK = ['Why did we stop?', 'Hello? We’re freezing up here!', 'I really need the bathroom.', 'Is anybody coming to get us?'], FASTLIFT = ['Slow it DOWN!', 'Is it supposed to go this fast?', 'I want to get OFF!', 'We’re going to miss the top!'];
+// snowballs out of nowhere
+export const UPTREE = ['Who threw that?', 'Where did that come from?', 'Hey! Very funny!', 'Did that TREE just hit me?', 'Real mature, whoever you are!'], SPOTTED = ['Up there! In the tree!', 'There’s somebody in that tree!', 'I see you up there!'];

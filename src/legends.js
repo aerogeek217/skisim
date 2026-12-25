@@ -56,7 +56,7 @@ export class Legends {
   }
   act(a, dt, p, pl, d) {
     a.tm -= dt; a.age += dt; const k = K[a.k], to = Math.atan2(p.x - a.x, -(p.z - a.z)), calm = pl.speed < 2.2, say = (n) => this.sound?.(n, clamp(1.1 - d / 110, 0, 1), clamp(near(to + Math.PI - pl.yaw) / 1.6, -1, 1)); let go = 0; const st = (s, t) => { a.st = s; a.tm = t; };
-    if (a.k === 'snowman') { a.wave = d < 9 && calm ? 1 : 0; if (d > 30) a.yaw += near(to - a.yaw) * Math.min(1, dt * .3); }
+    if (a.mad) go = this.raid.step(a, dt, p, pl, d, say); else if (a.k === 'snowman') { a.wave = d < 9 && calm ? 1 : 0; if (d > 30) a.yaw += near(to - a.yaw) * Math.min(1, dt * .3); }
     else if (a.k === 'yeti') {
       if (a.st === 'watch') { a.wave = d < 24 && calm ? 1 : 0; if (a.wave && !a.hi) { a.hi = 1; say('yeti'); } if (this.tamer ? d < 19 && pl.speed > 4.6 && pl.sit !== 'eagle' : d < 9 || (d < 17 && pl.speed > 6)) { st('leave', 5 + R() * 3); a.wave = 0; a.want = to + Math.PI + (R() - .5) * 1.2; } else if (a.tm < 0) { if (R() < .5) { st('walk', 3 + R() * 4); a.want = a.yaw + (R() - .5) * 2.6; } else a.tm = 4 + R() * 5; } a.face = 1; }
       else if (a.st === 'walk') { go = k.walk; if (d < 26) st('watch', 6); else if (a.tm < 0) st('watch', 5 + R() * 6); } else { go = k.run; if (a.tm < 0) { st('watch', 6); if (d > 70 && a.age > 40) a.gone = 1; } }
@@ -68,7 +68,7 @@ export class Legends {
     } else if (a.k === 'stag') {
       if (a.st === 'vanish') { a.fade = Math.min(1, a.fade + dt / 1.5); if (R() < dt * 50) { const h = this.m.height(a.x, a.z); this.puff(a.x, h + .6 + R() * 1.3, a.z, 4, 1.4, 1.3); } if (a.fade >= 1) a.gone = 1; } else { a.fade = Math.max(0, a.fade - dt / 2.5); if (d < 15 && !(this.tamer && pl.speed < 4.6) || a.age > 150) { st('vanish', 2); say('stag'); } else if (a.st === 'walk') { go = k.walk; if (a.tm < 0) st('watch', 6 + R() * 6); } else if (a.tm < 0) { st('walk', 3 + R() * 4); a.want = a.yaw + (R() - .5) * 1.6; } }
     }
-    a.v += clamp(go - a.v, -6 * dt, 5 * dt); if (a.want !== undefined && a.v > .1) a.yaw += clamp(near(a.want - a.yaw) * 2.2, -2, 2) * dt; else if (a.st === 'watch' && k.two && a.k !== 'snowman') a.yaw += clamp(near(to - a.yaw) * 1.4, -1.2, 1.2) * dt; a.x += S(a.yaw) * a.v * dt; a.z -= C(a.yaw) * a.v * dt; const looks = a.st !== 'walk' && a.st !== 'leave' && a.st !== 'dig' && d < 90; a.hy += (clamp(looks ? near(to - a.yaw) : 0, -1.2, 1.2) - a.hy) * Math.min(1, dt * 3.5);
+    const hot = a.mad ? 2.1 : 1; a.v += clamp(go - a.v, -6 * dt * hot, 5 * dt * hot); if (a.want !== undefined && a.v > .1) a.yaw += clamp(near(a.want - a.yaw) * 2.2 * hot, -2 * hot, 2 * hot) * dt; else if (a.st === 'watch' && k.two && a.k !== 'snowman') a.yaw += clamp(near(to - a.yaw) * 1.4, -1.2, 1.2) * dt; a.x += S(a.yaw) * a.v * dt; a.z -= C(a.yaw) * a.v * dt; const looks = a.st !== 'walk' && a.st !== 'leave' && a.st !== 'dig' && d < 90; a.hy += (clamp(looks ? near(to - a.yaw) : 0, -1.2, 1.2) - a.hy) * Math.min(1, dt * 3.5);
     a.w1 = (a.w1 || 0) + ((a.wave ? 1 : 0) - (a.w1 || 0)) * Math.min(1, dt * 4); a.a1 = (a.a1 || 0) + ((a.arm ? 1 : 0) - (a.a1 || 0)) * Math.min(1, dt * 4.5); a.r1 = (a.r1 || 0) + ((a.rear ? 1 : 0) - (a.r1 || 0)) * Math.min(1, dt * 2.6); a.d1 = (a.d1 || 0) + ((a.st === 'dig' ? 1 : 0) - (a.d1 || 0)) * Math.min(1, dt * 2);
   }
   // how it's standing, walking or running right now, as everything the drawing code needs
