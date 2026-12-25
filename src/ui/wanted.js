@@ -3,6 +3,7 @@ import { el, press, sign, art, paper, mk, fit, S, OLD, SIGN, SIGNX, HAND, hashS 
 import PICS from '../wanted.webp';
 export const PW = 320, PH = 240;   // each picture on the sheet
 let sheet = null; const ready = new Promise(ok => { const i = new Image(); i.onload = () => { sheet = i; ok(); }; i.onerror = ok; i.src = 'data:image/webp;base64,' + PICS; });
+export const sheetReady = ready, sheetNow = () => sheet;
 // one old printed poster: the word WANTED, a brown photograph, the name, and what it's wanted for
 const poster = f => art('wt' + f.k + f.t + (sheet ? 1 : 0), 196, 262, (w, h, s) => {
   const c = mk(w, h), g = c.getContext('2d'), p = paper(w, h, { seed: hashS(f.k), s }); g.drawImage(p, 0, 0, w, h); g.globalCompositeOperation = 'multiply'; const v = g.createRadialGradient(w / 2, h / 2, h * .25, w / 2, h / 2, h * .75); v.addColorStop(0, '#ecd9b2'); v.addColorStop(1, '#c9a872'); g.fillStyle = v; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';

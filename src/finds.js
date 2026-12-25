@@ -25,3 +25,14 @@ export function finds(g) {
   return L;
 }
 
+
+// what's pinned to the "Things to do" board. pic -1 means no photograph yet
+export function things(g) {
+  const L = [
+    { k: 'patrol', t: 'Ski patrol', line: 'Three calls to answer, and a rescue sled to steer.', pic: 13, go: () => g.jobs.start('patrol') },
+    { k: 'groom', t: 'Night groomer', line: 'Everyone’s gone home. Leave one run smooth.', pic: 14, go: () => g.jobs.start('groom') },
+    { k: 'school', t: 'Ski school', line: 'Five kids who do whatever you do.', pic: 15, go: () => g.jobs.start('school') },
+    { k: 'rival', t: 'Race a stranger', line: 'First one through the finish arch.', pic: 16, go: () => g.race.dare() },
+    { k: 'ghost', t: 'Race yourself', line: 'Chase a see-through copy of your best run.', pic: 17, go: () => g.race.self() }];
+  if (g.crazy) L.push({ k: 'wanted', t: 'Wanted', line: 'Everything you shouldn’t touch, and where it is.', pic: 0, open: 'wanted' }); return L;
+}

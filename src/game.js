@@ -24,7 +24,7 @@ import { Knocks } from './knocks.js';
 import { Crash } from './crash.js';
 import { Drive } from './drive.js';
 import { Mounts } from './mounts.js';
-import { finds } from './finds.js';
+import { finds, things } from './finds.js';
 import { Traps } from './traps.js';
 import { Loot } from './loot.js';
 import { Fun } from './mischief.js';
@@ -93,6 +93,7 @@ export class Game {
   }
   moved() { this.w.settle(); this.mob.clear(); this.chaos.clear(); this.people.agents = this.people.agents.filter(a => a.patrol); this.people.jumped = 1; }
   finds() { return finds(this); }
+  things() { return things(this); }
   goRun(r) { this.go(...runStart(this.m, this.w.forest, r, this.posts), r.n); }
   goLift(L, top) { const l = L.at ? L : this.lifts.list.find(k => k.l === L); this.go(...this.liftSpot(l, top), l.n); }
   liftSpot(l, top) { const d = top ? l.u1 : l.u0, a = l.at(top ? l.len : 0); if (top) return [a[0] + d[0] * 20, a[1] + d[1] * 20, Math.atan2(d[0], -d[1])]; const c = [-d[1], d[0]], q = l.S ? [l.load0.x, l.load0.z] : a, b = l.S ? 9 : 3.6, w = l.S ? 2.6 : .6; return [q[0] - d[0] * b + c[0] * w, q[1] - d[1] * b + c[1] * w, Math.atan2(d[0], -d[1])]; }
