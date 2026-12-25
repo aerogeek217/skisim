@@ -5,12 +5,14 @@ import { Sky, sunPosition, moonPosition, transCPU, SOLAR } from './sky.js';
 import { Terrain } from './terrain.js';
 import { Forest } from './forest.js';
 import { Shadows, Post } from './render.js';
+import { view } from './view.js';
 
 export const QUALITY = {
-  low: { detail: .45, grid: 32, lod: 1.9, treeNear: 24, treeHero: 7, treeFar: 3200, treeThin: 60, treeDensity: .03, shadow: 1024, msaa: 0, scale: .75, parts: .5 },
-  medium: { detail: .85, grid: 40, lod: 2.3, treeNear: 38, treeHero: 12, treeFar: 4600, treeThin: 110, treeDensity: .042, shadow: 1536, msaa: 4, scale: 1, parts: 1 },
-  high: { detail: 1, grid: 48, lod: 2.7, treeNear: 52, treeHero: 17, treeFar: 6500, treeThin: 170, treeDensity: .052, shadow: 2048, msaa: 4, scale: 1.25, parts: 1.4 },
-  ultra: { detail: 1.6, grid: 64, lod: 3.2, treeNear: 80, treeHero: 26, treeFar: 9000, treeThin: 320, treeDensity: .06, shadow: 3072, msaa: 4, scale: 2, parts: 2 },
+  // sharp: how many million dots to draw at most, however big the screen is
+  low: { sharp: 1.1, detail: .45, grid: 32, lod: 1.9, treeNear: 24, treeHero: 7, treeFar: 3200, treeThin: 60, treeDensity: .03, shadow: 1024, msaa: 0, scale: .75, parts: .5 },
+  medium: { sharp: 2.1, detail: .85, grid: 40, lod: 2.3, treeNear: 38, treeHero: 12, treeFar: 4600, treeThin: 110, treeDensity: .042, shadow: 1536, msaa: 4, scale: 1, parts: 1 },
+  high: { sharp: 3.7, detail: 1, grid: 48, lod: 2.7, treeNear: 52, treeHero: 17, treeFar: 6500, treeThin: 170, treeDensity: .052, shadow: 2048, msaa: 4, scale: 1.25, parts: 1.4 },
+  ultra: { sharp: 8.3, detail: 1.6, grid: 64, lod: 3.2, treeNear: 80, treeHero: 26, treeFar: 9000, treeThin: 320, treeDensity: .06, shadow: 3072, msaa: 4, scale: 2, parts: 2 },
 };
 export class World {
   constructor(renderer, mt, qName, step = async () => {}) { this.r = renderer; this.m = mt; this.qName = qName; this.q = QUALITY[qName]; this.step = step; }
@@ -34,6 +36,14 @@ export class World {
   // refresh every slow-moving thing at once (after a jump in place or time)
   settle() { this.fresh_ = 1; this.sky.update(this.cam.position.y, true); this.terrain.sunMoved(true); this.sky.clouds(this.weather.cover, this.weather.cirrus, this.cloudT, 24, true); this.sky.clouds(this.weather.cover, this.weather.cirrus, this.cloudT, 24, true); this.lastSun.copy(U.uLDir.value); this.exp = this.targetExp(); }
   targetExp() { const l = Math.max(this.sky.lum, 1e-4) * .29; return 1.22 / l * Math.min(1, Math.pow(l / .5, .3)) * (this.expBias || 1); }
+  // before anything is placed for the next picture
+  look() { this.cam.updateMatrixWorld(); view.update(this.cam, this.fresh_ > 0 || this.allShadows || this.fresh_ === undefined); }
+  // Hand every model, picture and shader to the graphics card while the loading screen is up, so nothing has to stop and wait for one later.
+  async warm() {
+    const r = this.r, undo = [], sets = [[this.scene, this.cam, this.post.main], [this.shadowScene, this.shadows.cams[0], this.shadows.rts[0]]]; for (const [sc] of sets) sc.traverse(o => { const g = o.geometry, many = g?.isInstancedBufferGeometry; undo.push([o, o.visible, o.frustumCulled, o.onBeforeRender, many ? g.instanceCount : 0]); o.visible = true; o.frustumCulled = false; if (many) { g.instanceCount = 1; if (o.userData.cut) o.onBeforeRender = () => { }; } });
+    for (const [sc, cam, t] of sets) { r.setRenderTarget(t); await Promise.race([r.compileAsync(sc, cam), new Promise(q => setTimeout(q, 20000))]); r.setRenderTarget(t); r.render(sc, cam); } r.setRenderTarget(null);
+    for (const [o, v, f, b, n] of undo.reverse()) { o.visible = v; o.frustumCulled = f; o.onBeforeRender = b; if (o.geometry?.isInstancedBufferGeometry) o.geometry.instanceCount = n; } this.fresh_ = 2;
+  }
   frame(dt, time, focus) {
     const r = this.r, cam = this.cam, p = cam.position; cam.updateMatrixWorld(); U.uCam.value.copy(p); U.uTime.value = time; this.lights();
     const gh = this.m.coarse(p.x, p.z), agl = Math.max(1.2, p.y - gh); U.uAGL.value = agl; const near = Math.min(1.2, Math.max(this.nearMin || .22, agl * .06)); if (Math.abs(near - cam.near) > .02) { cam.near = near; cam.updateProjectionMatrix(); } this.post.u.uNF.value.set(cam.near, cam.far);

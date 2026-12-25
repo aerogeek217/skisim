@@ -94,16 +94,19 @@ export class Sky {
   }
   // sun/moon directions are already in U. Recompute what depends on them.
   update(alt, force) {
-    const s = U.uSunDir.value, k = [s.x, s.y, s.z, U.uMoonDir.value.y, U.uFlat.value, U.uFogD.value * 100].map(v => v.toFixed(3)).join() + (alt / 60 | 0);
+    if (this.asking && !force) return false; const s = U.uSunDir.value, k = [s.x, s.y, s.z, U.uMoonDir.value.y, U.uFlat.value, U.uFogD.value * 100].map(v => v.toFixed(3)).join() + (alt / 60 | 0);
     if (k === this.key && !force) return false; this.key = k; const r = this.r;
     this.viewMat.uniforms.uAlt.value = Math.max(.1, alt / 1000); blit(r, this.viewMat, this.view);
     const T = transCPU(alt, U.uLDir.value.y), E = U.uLE.value; const g = (T[0] * E.x + T[1] * E.y + T[2] * E.z) / 3 * .05 + .0004; this.shMat.uniforms.uGrey.value.set(g * .93 + .02 * T[0] * E.x * .1, g * .98, g * 1.08);
-    blit(r, this.shMat, this.sh); r.readRenderTargetPixels(this.sh, 0, 0, 9, 1, this.buf);
+    blit(r, this.shMat, this.sh); const ask = this.ask = (this.ask || 0) + 1, sun = { T, E: E.clone(), y: U.uLDir.value.y };
+    if (force || !this.lum) { this.asking = false; r.readRenderTargetPixels(this.sh, 0, 0, 9, 1, this.buf); this.lit(sun); } else { this.asking = true; r.readRenderTargetPixelsAsync(this.sh, 0, 0, 9, 1, this.buf2 ||= this.buf.slice()).then(() => { if (ask !== this.ask) return; this.asking = false; this.buf.set(this.buf2); this.lit(sun); }, () => { if (ask === this.ask) this.asking = false; }); } return true;
+  }
+  lit({ T, E, y }) {
     const c = [.886227, 1.023328, 1.023328, 1.023328, .858086, .858086, .247708, .858086, .429043], sh = U.uSH.value; for (let i = 0; i < 9; i++) sh[i].set(this.buf[i * 4], this.buf[i * 4 + 1], this.buf[i * 4 + 2]).multiplyScalar(c[i]);
     // light bounced up from the snow
-    const up = sh[0].clone().add(sh[1]); up.x -= sh[8].x; up.y -= sh[8].y; up.z -= sh[8].z; up.x -= sh[6].x; up.y -= sh[6].y; up.z -= sh[6].z; this.skyUp = up; const nl = Math.max(.12, U.uLDir.value.y) * U.uSunVis.value * .7; this.direct = T.map((t, i) => t * [E.x, E.y, E.z][i]);
+    const up = sh[0].clone().add(sh[1]); up.x -= sh[8].x; up.y -= sh[8].y; up.z -= sh[8].z; up.x -= sh[6].x; up.y -= sh[6].y; up.z -= sh[6].z; this.skyUp = up; const nl = Math.max(.12, y) * U.uSunVis.value * .7; this.direct = T.map((t, i) => t * [E.x, E.y, E.z][i]);
     U.uGround.value.set((this.direct[0] * nl + up.x) * .72, (this.direct[1] * nl + up.y) * .75, (this.direct[2] * nl + up.z) * .8);
-    this.lum = (.3 * (this.direct[0] * Math.max(.18, U.uLDir.value.y + .25) * U.uSunVis.value + up.x) + .6 * (this.direct[1] * Math.max(.18, U.uLDir.value.y + .25) * U.uSunVis.value + up.y) + .1 * (this.direct[2] * .3 + up.z)); return true;
+    this.lum = (.3 * (this.direct[0] * Math.max(.18, y + .25) * U.uSunVis.value + up.x) + .6 * (this.direct[1] * Math.max(.18, y + .25) * U.uSunVis.value + up.y) + .1 * (this.direct[2] * .3 + up.z));
   }
   clouds(cov, cir, t, slices = 24, all = false) {
     const m = this.cloudMat, r = this.r; m.uniforms.uCov.value = cov; m.uniforms.uCir.value = cir; m.uniforms.uT.value = t;

@@ -1,5 +1,6 @@
 // Everything built by hand on the mountain: lift towers, chairs, cabins, buildings, signs and machines.
 import * as THREE from 'three';
+import { view, slot } from './view.js';
 import { U, NOISE, ATMO, SHADOW, LIT, mat } from './shaders.js';
 import SURFC from './surfc.webp'; import SURFN from './surfn.webp';
 // surface kinds
@@ -102,16 +103,15 @@ void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;int k=int(vC.a+.5);vec3
 let mats; export const glow = { value: 1 }; const piv = { value: new THREE.Vector4() };
 export function kitMats() { return mats ||= { s: mat({ vs: VS(false), fs: FS, side: THREE.DoubleSide, uniforms: { uGlow: glow, uPiv: piv, tSC: uSC, tSN: uSN } }), sd: mat({ vs: VS(false, true), fs: `out vec4 o;void main(){o=vec4(1.);}`, side: THREE.DoubleSide, uniforms: { uPiv: piv } }) }; }
 export function addStatic(world, geo, shadow = true) { const M = kitMats(), g = geo.isBufferGeometry ? geo : geo.build(); const m = new THREE.Mesh(g, M.s); m.matrixAutoUpdate = false; world.scene.add(m); if (shadow) { const s = new THREE.Mesh(g, M.sd); s.matrixAutoUpdate = false; world.shadowScene.add(s); m.shadow = s; } return m; }
-const FR = new THREE.Frustum(), PM = new THREE.Matrix4(), SPH = new THREE.Sphere();
 export class Inst {   // many copies of one thing. The picture only gets those in view, the shadows only those nearby.
   constructor(world, geo, cap, o = {}) {
     this.g = geo.build(true); this.cap = cap; this.n = this.nv = this.ns = 0; this.cam = world.cam; const P = this.g.getAttribute('position').array; let R = 0; for (let i = 0; i < P.length; i += 3) R = Math.max(R, P[i] ** 2 + P[i + 1] ** 2 + P[i + 2] ** 2); this.R = Math.sqrt(R) + 3;
     const own = g => { const at = {}; for (const k of ['iA', 'iQ', 'iT']) { at[k] = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); at[k].setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, at[k]); } g.instanceCount = 0; return at; }; this.at = own(this.g); const u = { uGlow: glow, tSC: uSC, tSN: uSN, uPiv: { value: o.pivot || new THREE.Vector4() } }; this.m = new THREE.Mesh(this.g, mat({ vs: VS(true), fs: FS, side: THREE.DoubleSide, uniforms: u })); this.m.frustumCulled = false; world.scene.add(this.m);
-    if (o.shadow !== false) { const G = this.gs = new THREE.InstancedBufferGeometry(), src = o.shadowGeo || this.g; for (const k in src.attributes) if (k[0] !== 'i') G.setAttribute(k, src.attributes[k]); G.setIndex(src.index); this.as = own(G); this.s = new THREE.Mesh(G, mat({ vs: VS(true, true), fs: `out vec4 o;void main(){o=vec4(1.);}`, side: THREE.DoubleSide, uniforms: u })); this.s.frustumCulled = false; world.shadowScene.add(this.s); }
+    if (o.shadow !== false) { const G = this.gs = new THREE.InstancedBufferGeometry(), src = o.shadowGeo || this.g; for (const k in src.attributes) if (k[0] !== 'i') G.setAttribute(k, src.attributes[k]); G.setIndex(src.index); this.as = own(G); this.s = new THREE.Mesh(G, mat({ vs: VS(true, true), fs: `out vec4 o;void main(){o=vec4(1.);}`, side: THREE.DoubleSide, uniforms: u })); this.s.frustumCulled = false; world.shadowScene.add(this.s); this.b = [0, 0, 0]; const L = Object.values(this.as).map(a => a.array); this.shift = (a, z) => { for (const m of L) m.copyWithin(z * 4, a * 4, a * 4 + 4); }; this.s.userData.cut = 1; this.s.onBeforeRender = (r, sc, c) => { G.instanceCount = this.b[c.layer] ?? this.ns; }; }
   }
-  begin() { this.n = this.nv = this.ns = 0; const c = this.cam; FR.setFromProjectionMatrix(PM.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); this.pl = FR.planes.slice(0, 4).map(p => [p.normal.x, p.normal.y, p.normal.z, p.constant]); }
+  begin() { this.n = this.nv = this.ns = 0; if (this.b) this.b[0] = this.b[1] = this.b[2] = 0; }
   put(S, i, p, q, sc, r, g, b, w) { const o = i * 4, A = S.iA.array, Q = S.iQ.array, T = S.iT.array; A[o] = p.x; A[o + 1] = p.y; A[o + 2] = p.z; A[o + 3] = sc; Q[o] = q.x; Q[o + 1] = q.y; Q[o + 2] = q.z; Q[o + 3] = q.w; T[o] = r; T[o + 1] = g; T[o + 2] = b; T[o + 3] = w; }
-  add(p, q, sc = 1, r = 1, g = 1, b = 1, w = 0) { if (this.n >= this.cap) return; this.n++; const c = this.cam.position, d = Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z); if (this.s && d < 440 + this.R) this.put(this.as, this.ns++, p, q, sc, r, g, b, w); const m = this.R * sc + d * .10; for (const l of this.pl) if (l[0] * p.x + l[1] * p.y + l[2] * p.z + l[3] < -m) return; this.put(this.at, this.nv++, p, q, sc, r, g, b, w); }
+  add(p, q, sc = 1, r = 1, g = 1, b = 1, w = 0) { if (this.n >= this.cap) return; this.n++; const R = this.R * sc; if (this.s) { const l = view.shade(p.x, p.y, p.z, R); if (l < 3) this.put(this.as, slot(this.b, this.ns++, l, this.shift), p, q, sc, r, g, b, w); } if (view.sees(p.x, p.y, p.z, R)) this.put(this.at, this.nv++, p, q, sc, r, g, b, w); }
   end() { const up = (at, n) => { for (const k in at) { const a = at[k]; a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = n > 0; } }; this.g.instanceCount = this.nv; this.m.visible = this.nv > 0; up(this.at, this.nv); if (this.s) { this.gs.instanceCount = this.ns; this.s.visible = this.ns > 0; up(this.as, this.ns); } }
 }
 // points of light, seen from across the valley

@@ -26,5 +26,5 @@ export class Machines {
   // is there room for a snowcat here, clear of trees?
   clear(l, d, o) { const p = l.at(d), t = l.dir(d), m = this.m; for (const k of [-4, 0, 4]) if (m.mask('dens', p[0] - t[1] * (o + k), p[1] + t[0] * (o + k)) > .12) return false; return true; }
   place(a, room) { const ah = clamp(a.d + a.dir * 14, 6, a.l.len - 6); let want = 0; for (const k of [1, .6, .3, 0, -.35, -.7]) if (this.clear(a.l, ah, a.off * k)) { want = a.off * k; break; } const p = a.l.at(a.d), d = a.l.dir(a.d); a.o = (a.o ?? want) + (want - (a.o ?? want)) * .03; const o = a.o * room, x = p[0] - d[1] * o, z = p[1] + d[0] * o, yaw = Math.atan2(d[0] * a.dir, -d[1] * a.dir); a.yaw = a.yaw === undefined ? yaw : a.yaw + Math.atan2(Math.sin(yaw - a.yaw), Math.cos(yaw - a.yaw)) * .06; const n = this.m.normal(x, z, V(), 1.8); this.orient(a.yaw, n); return { x, y: this.m.height(x, z), z, yaw: a.yaw }; }
-  wipe(x, z, R, f) { const T = this.tracks, A = T.A.array, B = T.B.array; let hit = 0; for (let i = 0; i < T.n; i++) { const o = i * 4; if (B[o + 2] === 0) continue; const dx = (A[o] + A[o + 2]) / 2 - x, dz = (A[o + 1] + A[o + 3]) / 2 - z; if (dx * dx + dz * dz < R * R * 1.4) { B[o + 2] = B[o + 3] = 0; hit++; } } if (hit) { T.B.clearUpdateRanges(); T.B.needsUpdate = true; T.redraw = true; } }
+  wipe(x, z, R) { this.tracks.wipe(x, z, R); }
 }

@@ -1,22 +1,23 @@
 // Shadows near the viewer, the main picture, and the final film-like finish.
 import * as THREE from 'three';
 import { U, blit, quadMat } from './shaders.js';
+import { view } from './view.js';
 export class Shadows {
   constructor(renderer, scene, size) {
     this.r = renderer; this.scene = scene; this.size = size; this.cams = []; this.rts = []; this.frame = 0;
-    for (let i = 0; i < 3; i++) { const d = new THREE.DepthTexture(size, size, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; const rt = new THREE.WebGLRenderTarget(size, size, { format: THREE.RedFormat, depthTexture: d, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.rts.push(rt); this.cams.push(new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2)); U['tCS' + i].value = d; renderer.setRenderTarget(rt); renderer.clear(); } renderer.setRenderTarget(null); // so they exist even if the first picture is drawn in the dark
+    for (let i = 0; i < 3; i++) { const d = new THREE.DepthTexture(size, size, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; const rt = new THREE.WebGLRenderTarget(size, size, { format: THREE.RedFormat, depthTexture: d, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.rts.push(rt); { const c = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2); c.layer = i; this.cams.push(c); } U['tCS' + i].value = d; renderer.setRenderTarget(rt); renderer.clear(); } renderer.setRenderTarget(null); // so they exist even if the first picture is drawn in the dark
     this.bias = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1); this.ranges = [16, 85, 420]; U.uCSR.value.set(...this.ranges);
   }
   update(cam, focus, hooks, all) {
     const L = U.uLDir.value; U.uCSOn.value = L.y > -.03 ? 1 : 0; if (!U.uCSOn.value) return; this.frame++;
     const f = new THREE.Vector3(); cam.getWorldDirection(f);
     for (let i = 0; i < 3; i++) {
-      if (!all && (i === 2 && this.frame % 3 || this.thrift && i === 1 && this.frame % 3 !== 1)) continue; const R = this.ranges[i], c = this.cams[i], S = R * (i ? .82 : 1); const ctr = i === 0 && focus ? focus.clone() : cam.position.clone().addScaledVector(f, R * .55); if (i === 0 && focus) U.uCSR.value.x = Math.max(R, cam.position.distanceTo(focus) + 9);
+      if (!all && (i === 2 && this.frame % 3 || i === 1 && (this.thrift ? this.frame % 3 !== 1 : this.frame % 3 === 0))) continue; const R = this.ranges[i], c = this.cams[i], S = R * (i ? .82 : 1); const ctr = i === 0 && focus ? focus.clone() : cam.position.clone().addScaledVector(f, R * .55); if (i === 0 && focus) U.uCSR.value.x = Math.max(R, cam.position.distanceTo(focus) + 9);
       const dir = L.clone(); if (dir.y < .035) dir.y = .035; dir.normalize(); const up = Math.abs(dir.y) > .98 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0); const back = [160, 420, 900][i];
       c.left = c.bottom = -S; c.right = c.top = S; c.near = 0; c.far = back + S * 2.4 + 60; c.position.copy(ctr).addScaledVector(dir, back); c.up.copy(up); c.lookAt(ctr); c.updateMatrixWorld(); c.updateProjectionMatrix();
       // lock to texels so edges don't shimmer
       const t = new THREE.Vector3(ctr.x, ctr.y, ctr.z).set(0, 0, 0).applyMatrix4(c.matrixWorldInverse), tx = 2 * S / this.size; c.left += -((t.x % tx)) * -1; const ox = t.x % tx, oy = t.y % tx; c.left = -S + ox; c.right = S + ox; c.bottom = -S + oy; c.top = S + oy; c.updateProjectionMatrix();
-      const pm = new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); U.uCSM.value[i].copy(this.bias).multiply(pm); hooks(i, c, pm); this.r.setRenderTarget(this.rts[i]); this.r.clear(); this.r.render(this.scene, c);
+      view.layer(i, ctr, dir, S * 1.42); const pm = new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); U.uCSM.value[i].copy(this.bias).multiply(pm); hooks(i, c, pm); this.r.setRenderTarget(this.rts[i]); this.r.clear(); this.r.render(this.scene, c);
     }
   }
 }

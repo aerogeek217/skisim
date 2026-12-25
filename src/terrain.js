@@ -6,7 +6,7 @@ import { DET_M, MOGUL_H, ROLL_H } from './mountain.js';
 const MASKS = /* glsl */`uniform sampler2D tDet; uniform highp sampler2DArray tMN,tMC;
 #define DM ${DET_M.toFixed(1)}
 vec4 mask1(vec2 p){vec2 u=(p-uNB.xy)/(vec2(textureSize(tHN,0))*uNB.z);return texture(tMN,vec3(u,0.))*step(0.,min(min(u.x,u.y),min(1.-u.x,1.-u.y)));}`;
-export const TRACK = /* glsl */`uniform highp sampler2DArray tTk; uniform vec4 uTk0,uTk1;
+export const TRACK = /* glsl */`uniform highp sampler2DArray tTk; uniform vec4 uTk0,uTk1;uniform float uTkL;
 float tk(float t,vec4 b,vec2 p){vec2 u=(p-b.xy)*b.z+.5;vec2 a=min(u,1.-u);float e=smoothstep(0.,.04,min(a.x,a.y));vec2 v=texture(tTk,vec3(u,t)).rg;return (v.r-v.g)*e;}`;
 const SNOW = /* glsl */`
 // Sparkle: each tiny cell of snow holds one crystal facing its own way. Cell size follows pixel size, so it never crawls.
@@ -42,7 +42,7 @@ export class Terrain {
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; if ((i + j) & 1) idx.push(a, c, b, b, c, d); else idx.push(a, c, d, a, d, b); }
     const g = this.geo = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); this.max = 900; this.ia = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 4), 4); this.ia.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iN', this.ia);
     this.K = quality.lod; this.leaf = 24; this.levels = 12;
-    this.tk = { tTk: { value: null }, uTk0: { value: new THREE.Vector4(0, 0, 1e-6, 0) }, uTk1: { value: new THREE.Vector4(0, 0, 1e-6, 0) } };
+    this.tk = { tTk: { value: null }, uTk0: { value: new THREE.Vector4(0, 0, 1e-6, 0) }, uTk1: { value: new THREE.Vector4(0, 0, 1e-6, 0) }, uTkL: { value: 1 } };
     const VS = (depth) => HEIGHT + MASKS + `
      in vec4 iN;uniform vec3 uCam;uniform float uK,uN,uAGL;${depth ? '' : 'out vec3 vP;out float vD;'}
      void main(){vec2 w=iN.xy+position.xz/uN*iN.z;float q=iN.z/uN;float d=length(vec3(w.x-uCam.x,uAGL,w.y-uCam.z));float R=iN.z*uK;float mo=clamp((d-R*.62)/(R*.33),0.,1.);
@@ -66,7 +66,7 @@ export class Terrain {
       float mfl=(1.-smoothstep(900.,5200.,D))*(1.-groom);s+=mfl*dGrad(p+wob*3.,310.,vec4(0.,1.9,3.2*wind,0.))*(.5+.5*wind);
       float cl=1.-smoothstep(7.,34.,D);if(cl>0.){s+=cl*dGrad(p,9.1,vec4(0.,.011*(1.-groom*.6),.012*wind*(1.-groom),.0042*(1.-.5*groom)));}
       float trk=0.,trd=0.;{float e0=.03;vec2 a=vec2(tk(0.,uTk0,p+vec2(e0,0.))-tk(0.,uTk0,p-vec2(e0,0.)),tk(0.,uTk0,p+vec2(0.,e0))-tk(0.,uTk0,p-vec2(0.,e0)))/(2.*e0);float w0=1.-smoothstep(10.,24.,D);
-       float e1=.4;vec2 b=vec2(tk(1.,uTk1,p+vec2(e1,0.))-tk(1.,uTk1,p-vec2(e1,0.)),tk(1.,uTk1,p+vec2(0.,e1))-tk(1.,uTk1,p-vec2(0.,e1)))/(2.*e1);trd=tk(0.,uTk0,p);float t1=tk(1.,uTk1,p);s+=a*w0*.9+b*(1.-w0)*1.3;trk=mix(t1,trd,w0);}
+       float e1=.4;vec2 b=vec2(tk(uTkL,uTk1,p+vec2(e1,0.))-tk(uTkL,uTk1,p-vec2(e1,0.)),tk(uTkL,uTk1,p+vec2(0.,e1))-tk(uTkL,uTk1,p-vec2(0.,e1)))/(2.*e1);trd=tk(0.,uTk0,p);float t1=tk(uTkL,uTk1,p);s+=a*w0*.9+b*(1.-w0)*1.3;trk=mix(t1,trd,w0);}
       // corduroy
       float cord=0.;if(groom>.02&&nw>0.){float sd=texture(tSd,uv).r;vec2 g=vec2(dFdx(sd),dFdy(sd));float fw=length(g);vec2 gw=vec2(textureOffset(tSd,uv,ivec2(1,0)).r-textureOffset(tSd,uv,ivec2(-1,0)).r,textureOffset(tSd,uv,ivec2(0,1)).r-textureOffset(tSd,uv,ivec2(0,-1)).r)/12.;float ok=smoothstep(.35,.12,abs(length(gw)-1.));vec2 gd=gw/max(length(gw),.2);
        float pit=.058;float aa=1.-smoothstep(.22,.55,fw/pit);float ph=sd/pit*6.2832;float keep=1.-smoothstep(.004,.03,abs(trk));cord=groom*ok*keep*(1.-uFresh*.75);s+=gd*cos(ph)*.42*aa*cord;
