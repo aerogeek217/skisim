@@ -1,4 +1,4 @@
-// Where the run is: slim poles down both sides in the run's color, the way European resorts do it. Going down, the ones on your right have orange tops.
+// Where the run is: slim poles down both sides in the run's color, the way European resorts do it. Going down, the ones on your right have orange tops and the ones on your left have yellow-green tops.
 // And if you wander off into the woods, a small arrow points you back, once, and then leaves you alone.
 import * as THREE from 'three';
 import { clamp, sstep, inside } from './mountain.js';
@@ -6,8 +6,8 @@ import { Geo, Inst, K } from './kit.js';
 import { Line } from './nav.js';
 import { RATE } from './paint.js';
 const GAP = 25, CELL = 80, V = () => new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), key = (x, z) => Math.floor(x / CELL) * 4096 + Math.floor(z / CELL);
-// a pole with a round plate near the top, facing up the hill
-const poleGeo = right => { const g = new Geo(), c = '#ffff00', y = 1.62; g.rod([0, -.6, 0], [0, right ? 1.86 : 2.02, 0], .040, .036, c, K.paint, 8); g.rod([0, right ? 1.84 : 2.0, 0], [0, right ? 2.2 : 2.04, 0], right ? .048 : .036, right ? .048 : .02, right ? '#f0701a' : c, right ? K.gloss : K.paint, 8, true); g.rod([0, y, .040], [0, y, .058], .19, .19, '#f4f1e8', K.gloss, 20, true); g.rod([0, y, .050], [0, y, .064], .158, .158, c, K.paint, 20, true); return g; };
+// a pole with a round plate near the top, facing up the hill, and a bright tip: orange on your right, yellow-green on your left
+const poleGeo = right => { const g = new Geo(), c = '#ffff00', y = 1.50; g.rod([0, -.6, 0], [0, 1.76, 0], .046, .042, c, K.paint, 8); g.rod([0, 1.74, 0], [0, 2.26, 0], .058, .058, right ? '#ff6a10' : '#d6ee1c', K.gloss, 10, true); g.rod([0, y, .044], [0, y, .062], .235, .235, '#f4f1e8', K.gloss, 20, true); g.rod([0, y, .054], [0, y, .068], .19, .19, c, K.paint, 20, true); return g; };
 const lin = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2);
 export class Edges {
   constructor(g, w) { this.g = g; this.I = [0, 1].map(r => new Inst(w, poleGeo(r), 420)); this.R = []; this.cells = new Map(); this.L = []; this.lx = 1e9; this.lz = 0; this.bent = new Map(); this.off = 0; this.on = 0; this.rest = 0; this.chk = 0; this.q = new THREE.Quaternion(); this.q2 = new THREE.Quaternion(); this.ax = V(); this.build(); }
@@ -28,7 +28,7 @@ export class Edges {
   update(dt, cam) {
     const g = this.g, S = g.set.marks, I = this.I, m = g.m; for (const i of I) i.begin(); if (S !== 'none') {
       if (Math.hypot(cam.x - this.lx, cam.z - this.lz) > 14) { this.lx = cam.x; this.lz = cam.z; const far = g.w.q?.detail > .7 ? 330 : 230, n = Math.ceil(far / CELL), L = this.L = []; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const p of this.cells.get(key(cam.x + i * CELL, cam.z + j * CELL)) || []) { const D = Math.hypot(p.x - cam.x, p.z - cam.z); if (D < far) L.push([p, D, far]); } L.sort((a, b) => a[1] - b[1]); if (L.length > 400) L.length = 400; }
-      const pl = g.pl, P = pl.p, go = !g.rides.on && dt > 0 && pl.speed > 2 && !g.rp; for (const [p, D, far] of this.L) { const q = this.q.setFromAxisAngle(UP, p.a); if (go && D < 40) { const X = p.x - P.x, Z = p.z - P.z; if (X * X + Z * Z < (pl.wide ? 2.4 : .3) && P.y < p.y + 1.8 && !(this.bent.get(p.i)?.t < .3)) { this.bent.set(p.i, { t: 0, yaw: Math.atan2(pl.v.x, -pl.v.z), a: Math.min(1.35, .5 + pl.speed * .07) }); g.audio.sfx('cl', { at: { x: p.x, y: p.y + 1, z: p.z }, g: .16, r: 1.9 }); } } const b = this.bent.get(p.i); if (b) { b.t += dt; const a = b.a * Math.exp(-b.t * 1.9) * Math.cos(b.t * 9); if (b.t > 2.6) this.bent.delete(p.i); q.premultiply(this.q2.setFromAxisAngle(this.ax.set(-Math.cos(b.yaw), 0, -Math.sin(b.yaw)), a)); } I[p.s].add(p, q, (1 + .55 * sstep(50, 230, D)) * (1 - sstep(far - 30, far, D) * .9), ...p.c); if (D < 95) g.glows.add({ x: p.x, y: p.y + (p.s ? 2.05 : 1.62), z: p.z }, .10, p.s ? [1.5, .55, .08] : [.7, .75, .8], .35); }
+      const pl = g.pl, P = pl.p, go = !g.rides.on && dt > 0 && pl.speed > 2 && !g.rp; for (const [p, D, far] of this.L) { const q = this.q.setFromAxisAngle(UP, p.a); if (go && D < 40) { const X = p.x - P.x, Z = p.z - P.z; if (X * X + Z * Z < (pl.wide ? 2.4 : .3) && P.y < p.y + 1.8 && !(this.bent.get(p.i)?.t < .3)) { this.bent.set(p.i, { t: 0, yaw: Math.atan2(pl.v.x, -pl.v.z), a: Math.min(1.35, .5 + pl.speed * .07) }); g.audio.sfx('cl', { at: { x: p.x, y: p.y + 1, z: p.z }, g: .16, r: 1.9 }); } } const b = this.bent.get(p.i); if (b) { b.t += dt; const a = b.a * Math.exp(-b.t * 1.9) * Math.cos(b.t * 9); if (b.t > 2.6) this.bent.delete(p.i); q.premultiply(this.q2.setFromAxisAngle(this.ax.set(-Math.cos(b.yaw), 0, -Math.sin(b.yaw)), a)); } I[p.s].add(p, q, (1 + .3 * sstep(20, 80, D) + .8 * sstep(80, 260, D)) * (1 - sstep(far - 30, far, D) * .9), ...p.c); if (D < 95) g.glows.add({ x: p.x, y: p.y + 2.02, z: p.z }, .10, p.s ? [1.5, .55, .08] : [.85, 1.05, .15], .35); }
     } for (const i of I) i.end(); if (dt > 0) this.nudge(dt);
   }
   nudge(dt) {

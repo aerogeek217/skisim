@@ -1,6 +1,6 @@
 # Skisim
 
-A skiing and snowboarding simulator with four real resorts: Breckenridge, Granite Peak, Jackson Hole and Zermatt. There's no score and no clock. You pick a run, take in the view, and ride the lift back up. Or you steal a snowmobile and see how long you can outrun ski patrol.
+A skiing and snowboarding simulator with four real resorts: Breckenridge, Granite Peak, Jackson Hole and Zermatt. There's no score. You pick a run, take in the view, and ride the lift back up. Or you work a shift with ski patrol. Or you steal their snowmobile and see how long you can outrun them.
 
 ![The Matterhorn from above Trockener Steg at Zermatt](docs/pictures/zermatt.jpg)
 
@@ -9,6 +9,30 @@ A skiing and snowboarding simulator with four real resorts: Breckenridge, Granit
 ![Carving down Springmeier](docs/pictures/carving.jpg)
 
 ![Skiing Cashier with a ski school close behind](docs/pictures/company.jpg)
+
+## Finding your way
+
+Every run has poles down both sides in the run's color, the way European resorts do it. The ones on your right have orange tops and the ones on your left have yellow-green tops, so you can tell where you are even in a snowstorm. Where runs meet, the signs have arrows. If you wander off into the trees, a small arrow points you back to the nearest run for a few seconds, then leaves you alone.
+
+You can turn off the arrow, or all of it, under Trail markers in Settings.
+
+![Skiing down a groomed run with marker poles along both sides](docs/pictures/marker-poles.jpg)
+
+## Things to do
+
+Open the menu and pick Things to do when you'd like a bit of a goal:
+
+- **Work a ski patrol shift.** Three calls come in: somebody's hurt, somebody's lost, somebody's skiing way too fast. Give first aid, tow people down in the sled, and catch the ones who won't slow down.
+- **Drive the groomer at night.** Take the snowcat out under the stars and smooth out a messy run, a strip at a time. In the morning you get the first tracks on it.
+- **Teach a ski school class.** Five kids follow you down and copy whatever you do. Go too fast and they'll fall over.
+- **Race a stranger.** Now and then somebody pulls up and dares you to race. You can find a race here too.
+- **Race yourself.** Every run you ski from top to bottom is timed. After that, a see-through copy of you will ski your best run next to you.
+
+| Teach a class | Race yourself |
+| --- | --- |
+| ![A ski instructor leading a line of kids down a groomed run](docs/pictures/ski-school.jpg) | ![Racing a see-through copy of yourself down a run](docs/pictures/ghost-race.jpg) |
+
+![Driving a snowcat at night, with fresh corduroy behind it](docs/pictures/groomer.jpg)
 
 ## Just ski, or go crazy
 
@@ -28,11 +52,14 @@ You can change how easily you fall in Settings, under Realism. Each mode remembe
 - Press G to steal their skis, board or poles. You'll carry everything on your back, and they'll run after you to get it back.
 - Press Q further away to throw a snowball. Some people throw one back.
 - Annoy enough people and they'll form a mob and chase you down the mountain. Outrun them, get on a lift, or stop and say sorry. If they catch you, they'll take their gear back, roll you into a giant snowball and push you down the hill.
+- Watch the trees. Every minute or so, a yeti, a grizzly bear or something stranger comes charging out onto the trail and chases whoever's there, and that might be you.
 - Sneak up on a yeti, an abominable snowman, a grizzly bear or the Hodag and throw a harness on it. It'll buck. Lean the way the signs tell you, hang on for a few seconds, and it's yours to ride.
 - Climb on a golden eagle at the top of a lift, take off, and drop what eagles drop on the people below.
 - Steal patrol's helicopter. You can drop explosive charges, or lower a hook and fly off with a few people hanging from it.
 - Take a hot dog cart down the mountain and throw hot dogs at people, or borrow the horse and sleigh and throw presents instead.
 - Unhook your chair in the middle of a lift ride and sled down the hill on it.
+- Push people off the chairlift, cut the cable, or turn the lift up so fast that it flings everybody off at the top.
+- Climb a tree over the trail and throw snowballs at people going by. If they work out where it's coming from, they'll shake you out of it.
 - Set a booby trap on the trail: a tripwire, a hidden pit, a patch of ice, a net that hauls people up into a tree, or a snowball cannon. Then hide in the trees and watch. If somebody sees you setting it, they'll be furious, and your traps work on you too.
 - Yodel at the top of a steep slope and you'll start an avalanche. Then get out of its way.
 - Grab a snow gun and point it at the lift line. Anybody who stands there too long turns into a snowman.
@@ -58,11 +85,13 @@ If you'd like the chaos without the gore, turn off "Blood and broken bones" in S
 
 | Borrow the helicopter | Or the horse and sleigh |
 | --- | --- |
-| ![Patrol's helicopter flying over the trees with a skier hanging from its hook](docs/pictures/helicopter.jpg) | ![A horse pulling a red sleigh across the snow while the driver throws a present](docs/pictures/sleigh.jpg) |
+| ![Patrol's red helicopter flying over the mountains](docs/pictures/helicopter.jpg) | ![A horse pulling a red sleigh across the snow while the driver throws a present](docs/pictures/sleigh.jpg) |
 
 | Start an avalanche | Turn people into snowmen |
 | --- | --- |
 | ![An avalanche rolling down the slope toward a few skiers](docs/pictures/avalanche.jpg) | ![Two snowmen wearing scarves in a lift line, with skiers trying to shield themselves from a snow gun](docs/pictures/snowmen.jpg) |
+
+![A skier sitting on a branch high over the trail](docs/pictures/tree.jpg)
 
 ![A skier caught in a rope net, hanging from a tree over the trail](docs/pictures/net.jpg)
 
@@ -98,7 +127,7 @@ You don't need to learn these. Get close to a lift, a person, a snowmobile or an
 | E | Ride a lift, take a snowmobile, or say hi (the first sign) |
 | F | Become a snowball (only in Go crazy) |
 | Q | Start an argument, or throw a snowball (only in Go crazy) |
-| G | Steal someone's gear (only in Go crazy) |
+| G | Wipe your goggles, or steal someone's gear (only in Go crazy) |
 | X | Get back on your feet, right where you are |
 | B | Safety bar, or the second sign when there are two |
 | C | Change camera |
@@ -120,6 +149,9 @@ You can change any of these in Settings. Game controllers and touch screens work
   - Zermatt, Switzerland: long red runs, glaciers and the Matterhorn.
 - Gondolas, chairlifts, T-bars, magic carpets and big cable cars. You can ride every one of them.
 - Smooth groomed runs, half-groomed runs, bumps, and powder nobody has touched. Which runs are groomed is our best guess, not the resort's nightly report.
+- Snow that softens in the spring sun and freezes hard again when it gets cold.
+- Flat light on cloudy days, when it's hard to see the bumps. Gold goggles help.
+- Goggles that fog up when you stop after skiing hard. Press G to wipe them.
 - Skis and snowboards, which handle differently, on powder, packed snow or hardpack.
 - Tracks that look like real ones, with crumbly edges and pushed-up snow, and a fan of snow off your edges in every hard turn.
 - Rollers and bumps that send you flying if you hit them with some speed.
