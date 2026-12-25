@@ -52,15 +52,18 @@ export class Race {
     const g = this.g, p = g.pl.p, L = this.W.filter(w => this.best[w.key]).sort((a, b) => Math.hypot(a.line.p[0][0] - p.x, a.line.p[0][1] - p.z) - Math.hypot(b.line.p[0][0] - p.x, b.line.p[0][1] - p.z)); if (!L.length) { g.emit('say', 'Ski any run from top to bottom first. Then you’ll have a time to beat.'); return; } this.solo(L[0]);
   }
   solo(w) {
-    const g = this.g, best = this.best[w.key], a = START - 30, line = cut(w.line, a, w.L - END), q = line.at(1), d = line.dir(1); this.end(); g.go(...this.spot(q[0], q[1]), Math.atan2(d[0], -d[1]), null, () => { this.R = { self: 1, w, n: w.n, line, len: line.len, s0: START - a, t: 0, wait: 1, me: { d: 0, t: 0 }, foe: { d: START - a, t: 0 }, best, G: this.ghost(best), id: ++this.gid }; this.st = 'go'; this.flags(); });
+    this.g.jobs?.stop(1); const g = this.g, best = this.best[w.key], a = START - 30, line = cut(w.line, a, w.L - END), q = line.at(1), d = line.dir(1); this.end(); g.go(...this.spot(q[0], q[1]), Math.atan2(d[0], -d[1]), null, () => { this.R = { self: 1, w, n: w.n, line, len: line.len, s0: START - a, t: 0, wait: 1, me: { d: 0, t: 0 }, foe: { d: START - a, t: 0 }, best, G: this.ghost(best), id: ++this.gid }; this.st = 'go'; this.flags(); });
   }
   spot(x, z) { const q = this.g.free({ x, z }); return [q.x, q.z]; }
   flags() { const g = this.g; g.stopGuide(); g.guide = { line: this.R.line, d: 0, n: 'Finish', fixed: 1 }; }
   // ---- strangers ----
-  // from the board: here if there's enough hill left, or at the top of a run nearby
+  // somewhere to go: the run you're on if there's enough of it left, or the top of one close by. f: how much worse one run is than another
+  hill(min, f = () => 0) { const g = this.g, p = g.pl.p, N = !g.rides.on && !g.drive.on && !g.ball.on && !g.crash.on && this.near(p.x, p.z, 26); if (N && N.w.L - N.d > min && f(N.w) < 600) return { ...N, here: 1 }; const L = this.W.filter(w => w.L > min + 40 && w.L < 3600).map(w => ({ w, s: Math.hypot(w.line.p[0][0] - p.x, w.line.p[0][1] - p.z) * (.7 + R() * .6) + f(w) })).sort((a, b) => a.s - b.s), w = (L[0] || { w: this.W.reduce((a, b) => b.L > a.L ? b : a) }).w; return { w, d: Math.min(24, w.L - min - 5 > 0 ? 24 : 4) }; }
+  steep(w) { return w.st ??= (() => { let b = 0; const m = this.g.m, l = w.line; for (let d = 20; d < l.len - 40; d += 40) b = Math.max(b, (m.coarse(...l.at(d)) - m.coarse(...l.at(d + 40))) / 40); return b; })(); }
+  // from the board
   dare() {
-    const g = this.g, p = g.pl.p, N = !g.rides.on && !g.drive.on && !g.ball.on && this.near(p.x, p.z, 26); this.end(); this.meet(); if (N && N.w.L - N.d > 470) { const f = N.w.line.dir(N.d + 4), a = this.foe; a.start(...this.spot(p.x - f[1] * 2.4 - f[0] * .4, p.z + f[0] * 2.4 - f[1] * .4), Math.atan2(f[0], -f[1])); this.line(N.w, N.d); return; }
-    const L = this.W.filter(w => w.L > 560 && w.L < 3200).map(w => ({ w, d: Math.hypot(w.line.p[0][0] - p.x, w.line.p[0][1] - p.z) * (.7 + R() * .6) + (w.v > 1 && g.real > 1 ? 500 : 0) })).sort((a, b) => a.d - b.d), w = L[0]?.w; if (!w) return; const q = w.line.at(24), f = w.line.dir(24); g.go(...this.spot(q[0], q[1]), Math.atan2(f[0], -f[1]), null, () => { this.foe.start(...this.spot(q[0] - f[1] * 2.6, q[1] + f[0] * 2.6), Math.atan2(f[0], -f[1])); this.line(w, 24, 1.4); });
+    const g = this.g, p = g.pl.p; g.jobs?.stop(1); this.end(); this.meet(); const N = this.hill(470, w => w.v > 1 && g.real > 1 ? 500 : 0), beside = (q, f) => this.foe.start(...this.spot(q[0] - f[1] * 2.5 - f[0] * .3, q[1] + f[0] * 2.5 - f[1] * .3), Math.atan2(f[0], -f[1])); if (N.here) { beside([p.x, p.z], N.w.line.dir(N.d + 4)); this.line(N.w, N.d); return; }
+    const q = N.w.line.at(N.d), f = N.w.line.dir(N.d); g.go(...this.spot(q[0], q[1]), Math.atan2(f[0], -f[1]), null, () => { beside(q, f); this.line(N.w, N.d, 1.4); });
   }
   meet() { const a = this.foe; a.id = 70100 + this.k++ % 90; a.look = outfit(a.id * 7 + 3); this.n1 = NAMES[(a.id * 7 + 5) % NAMES.length]; a.brace = 0; a.arm = null; Object.assign(a, this.g.chaos.who(a.id)); this.skill = .93 + R() * .17; }
   // side by side, ready to go
@@ -111,7 +114,7 @@ export class Race {
   result(t, l, win) { const g = this.g; this.card = { t, l, s: 13, big: 1, win }; if (g.guide?.fixed) g.stopGuide(); g.audio.tick(); }
   draw(dt, c) {
     const g = this.g, a = this.foe, Q = this.R; if (a.on) { a.see(); a.draw(c); }
-    if (Q) { const put = (d, k) => { const p = Q.line.at(d), f = Q.line.dir(d), x = Math.cos(-Math.atan2(f[0], -f[1])), rx = -f[1], rz = f[0], h0 = g.m.height(p[0] + rx * W, p[1] + rz * W), h1 = g.m.height(p[0] - rx * W, p[1] - rz * W), roll = Math.atan2(h0 - h1, W * 2), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -Math.atan2(f[0], -f[1]), clamp(roll, -.18, .18), 'YXZ')); this.I.add({ x: p[0], y: (h0 + h1) / 2, z: p[1] }, q); }; put(Q.len); if (Q.self) put(Q.s0); if (Q.self) this.show(Q, dt, c); }
+    const put = (l, d) => { const p = l.at(d), f = l.dir(d), x = Math.cos(-Math.atan2(f[0], -f[1])), rx = -f[1], rz = f[0], h0 = g.m.height(p[0] + rx * W, p[1] + rz * W), h1 = g.m.height(p[0] - rx * W, p[1] - rz * W), roll = Math.atan2(h0 - h1, W * 2), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -Math.atan2(f[0], -f[1]), clamp(roll, -.18, .18), 'YXZ')); this.I.add({ x: p[0], y: (h0 + h1) / 2, z: p[1] }, q); }; if (this.arch) put(this.arch, this.arch.len); if (Q) { put(Q.line, Q.len); if (Q.self) { put(Q.line, Q.s0); this.show(Q, dt, c); } }
   }
   // see-through, and never in anyone's way
   show(Q, dt, c) {

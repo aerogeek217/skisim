@@ -19,10 +19,11 @@ const JK = ['#c8452c', '#2e5f8a', '#e0a92e', '#3d7a5a', '#8b3f63', '#1f6f78', '#
 const aside = (x, z, pl) => { const dx = x - pl.p.x, dz = z - pl.p.z, q = Math.hypot(dx, dz); return q < .95 && q > .001 && pl.speed < 2.6 ? [pl.p.x + dx / q * .95, pl.p.z + dz / q * .95] : [x, z]; };
 const pick = (a, h) => a[Math.floor(h * a.length) % a.length];
 const worn = new Map(), dress = (i) => ({ jacket: pick(JK, H(i, 1)), accent: H(i, 2) < .5 ? '#1d222a' : pick(JK, H(i, 3)), pants: pick(PT, H(i, 4)), helmet: pick(HM, H(i, 5)), gloves: '#24262b', gear: pick(JK, H(i, 6)), lens: H(i, 7) });
-const PATROL = { jacket: '#b3201c', accent: '#17191d', pants: '#17191d', helmet: '#e9e6df', gear: '#c8452c', lens: .55, cross: 1 }, LIFTIE = { jacket: '#2f6a58', accent: '#d8a32c', pants: '#23262b', helmet: '#c9762a', gear: '#333', lens: .2 }, COACH = { jacket: '#1f5fa8', accent: '#11161c', pants: '#1b1d22', helmet: '#e9e6df', gear: '#d8a32c', lens: .4 };
+export const COACH = { jacket: '#1f5fa8', accent: '#11161c', pants: '#1b1d22', helmet: '#e9e6df', gear: '#d8a32c', lens: .4 };
+const PATROL = { jacket: '#b3201c', accent: '#17191d', pants: '#17191d', helmet: '#e9e6df', gear: '#c8452c', lens: .55, cross: 1 }, LIFTIE = { jacket: '#2f6a58', accent: '#d8a32c', pants: '#23262b', helmet: '#c9762a', gear: '#333', lens: .2 };
 export const outfit = i => { let o = worn.get(i); if (!o) { if (worn.size > 4000) worn.clear(); worn.set(i, o = dress(i)); } return o; };
 const tints = new Map(), tint = c => { let q = tints.get(c); if (!q) tints.set(c, q = new THREE.Color(c)); return q; };
-const kid = i => ({ ...outfit(i * 17 + 5), accent: pick(JK, H(i, 9)), helmet: pick(JK, H(i, 8)), bib: 1 });
+export const kid = i => ({ ...outfit(i * 17 + 5), accent: pick(JK, H(i, 9)), helmet: pick(JK, H(i, 8)), bib: 1 });
 const tiny = (sit) => { const g = new Geo(), T = '#ffff00', D = '#23272d'; if (!sit) { g.box(0, .45, 0, .3, .85, .26, D, 14, { top: .9, skip: 'u' }); g.box(0, 1.16, -.05, .46, .62, .3, T, 0, { top: .8 }); g.box(0, 1.62, -.04, .22, .25, .25, '#c9c5ba', 0, { top: .7 }); for (const s of [-1, 1]) { g.box(s * .1, .02, -.05, .09, .03, 1.7, '#5b2a22', 0, { skip: 'u' }); g.box(s * .3, 1.02, -.16, .12, .46, .16, T, 0); } } else { g.box(0, .35, 0, .42, .62, .28, T, 0, { top: .85 }); g.box(0, .8, 0, .22, .25, .25, '#c9c5ba', 0, { top: .7 }); g.box(0, .02, -.24, .36, .16, .5, D, 14); g.box(0, -.26, -.46, .32, .5, .16, D, 14); g.box(0, -.5, -.6, .3, .04, 1.5, '#5b2a22', 0); } return g; };
 export class People {
   constructor(world, mt, crew, lifts, tracks, spray) { this.fell = new Set(); /* people who aren't on their chair any more */

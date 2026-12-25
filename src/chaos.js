@@ -67,7 +67,7 @@ export class Chaos {
     const A = this.g.audio, at = { x: t.x, y: t.y + 1.3, z: t.z }; b.by = this.by || null; b.hold = null; if (!dive) { this.total++; if (!this.by) { this.tally++; this.last = this.t; } this.puff(at, d.v, 16 + Math.min(40, strong * 3), 1); A.sfx('th', { at, g: clamp(.35 + strong * .06, .4, 1.1), r: .9 + R() * .3 }); A.hit?.({ n: 'brown', type: 'lowpass', f: 380, f2: 110, d: .22, g: clamp(strong * .07, .1, .8) }); }
     // a cry as they go, now and then a long one
     if (!dive) { const q = R(); if (q < .72) this.voice(b, strong > 4 || R() < .4 ? 's' : 'o', { at, g: 1, d: R() * .09 }); else this.voice(b, 'o', { at, g: 1 }); }
-    if (!dive) { this.alarm(at, id); /* nobody can blame you if nobody saw you */ if (!this.by?.sly) { this.g.heat.knock(t, hit, chain); this.g.mob.knock(t, hit, chain); } }
+    if (!dive) { this.alarm(at, id); /* nobody can blame you if nobody saw you */ if (!this.by?.sly) { this.g.heat.knock(t, hit, chain); if (hit) this.g.jobs?.knocked(t); this.g.mob.knock(t, hit, chain); } }
     return b;
   }
   // caught in something. They stay caught until it lets go of them

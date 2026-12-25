@@ -4,10 +4,16 @@ import { poseSit, poseSki } from './crew.js';
 import { outfit } from './people.js';
 import * as SAY from './lines.js';
 import { V, UP, R } from './vehicle.js';
+import { clear } from './finds.js';
 const pick = a => a[R() * a.length | 0], chairs = L => /^c\d/.test(L.k.key), HANG = 4.15, SPREAD = 150, BROKE = 105;   // SPREAD: how fast the slack runs along the cable, in metres a second
 export class LiftFun {
   constructor(g) { this.g = g; this.l = g.lifts; this.l.fun = this; g.people.chairMate = (...a) => this.mate(...a); for (const L of this.l.list) { L.rate = L.goal = 1; L.rock = 0; if (!L.half) L.shift = 0; } this.owed = 0; this.told = {}; this.sayT = 0; this.cap = 0; }
   clear() { for (const L of this.l.list) { if (L.cut) { this.lay(L, 1); L.cut = null; } L.rate = L.goal = 1; L.rock = 0; } this.g.people.fell.clear(); this.owed = 0; }
+  // a tower you could walk up to, close by. Without q: is there one at all?
+  tower(q) {
+    if (!q) return this.any ??= this.l.list.some(L => chairs(L) && L.sup.some(q => q.tower)); const g = this.g, p = g.pl.p, C = []; for (const L of this.l.list) { if (L.cut || !chairs(L)) continue; for (const q of L.sup) if (q.tower && q.s > 90 && q.s < L.len - 90) { const c = L.at(q.s); C.push([Math.hypot(c[0] - p.x, c[1] - p.z), c, L, q]); } } C.sort((a, b) => a[0] - b[0]); const m = g.m;
+    for (const lim of [.42, .7]) for (const [, c, L, q] of C) { const h = m.height(c[0], c[1]), n = m.normal(c[0], c[1], V(), 6); if (Math.hypot(n.x, n.z) / n.y > lim) continue; const d = L.dir(q.s); for (const [a, b] of [[1, 0], [-1, 0], [.7, .7], [-.7, .7]]) { const x = c[0] - d[1] * a * 7 + d[0] * b * 7, z = c[1] + d[0] * a * 7 + d[1] * b * 7; if (Math.abs(m.height(x, z) - h) < 4 && clear(g, x, z, 1)) return [x, z, Math.atan2(c[0] - x, -(c[1] - z)) - .25]; } } return null;
+  }
   // ---- what you can do from here ----
   near(p) {
     const g = this.g, out = []; for (const L of this.l.list) { if (!L.S || L.half) continue; for (const e of [0, 1]) { const h = L['hut' + e]; if (h && Math.hypot(h.x - p.x, h.z - p.z) < 4.6 && !L.cut) { const n = 'Lift controls'; return L.goal === 1 ? [[n, { k: 'lift', t: 'Speed it up', L, to: 3.2 }], [n, { k: 'lift', t: 'Stop it', L, to: 0 }]] : [[n, { k: 'lift', t: 'Put it back to normal', L, to: 1 }]]; } }
