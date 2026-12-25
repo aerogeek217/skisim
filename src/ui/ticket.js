@@ -19,7 +19,7 @@ const PEAKS = {
     hills: [[.1, .14, '#7f97a6', 9], [.02, .15, '#f4f1ea', 4]] },
 };
 // the name in a coloured band, then a picture of the hill printed in a few flat inks. y0 to y1 is the picture
-function front(g, w, s, q, y0, y1) {
+export function front(g, w, s, q, y0, y1) {
   g.fillStyle = q.tint; g.fillRect(0, 50 * s, w, (y0 - 50) * s); g.fillStyle = '#f8eed6'; g.textAlign = 'center'; fit(g, q.name, OLD, 38 * s, w * .88); g.fillText(q.name, w / 2, 100 * s); fit(g, q.tag, SIGN, 14 * s, w * .9); g.fillText(q.tag, w / 2, 126 * s);
   const H = y1 - y0, sk = g.createLinearGradient(0, y0 * s, 0, y1 * s); sk.addColorStop(0, q.sky[0]); sk.addColorStop(1, q.sky[1]); g.save(); g.beginPath(); g.rect(0, y0 * s, w, H * s); g.clip(); g.fillStyle = sk; g.fillRect(0, y0 * s, w, H * s); g.fillStyle = '#fbe7b8'; g.beginPath(); g.arc(w * .72, (y0 + H * .62) * s, 21 * s, 0, 7); g.fill();
   if (PEAKS[q.id]) { // the skyline everybody comes to see: a shaded side, a snowy side, and low hills in front

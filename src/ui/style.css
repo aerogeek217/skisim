@@ -124,3 +124,13 @@ html:not(.rd) .tBar,html.rd .tJump,html.rd .tSlow{display:none}
 .tk{transform:rotate(-1.6deg)}.tk:nth-child(2n){transform:rotate(1.3deg)}.tk:nth-child(3n){transform:rotate(-.6deg)}
 .tk:hover,.tk:focus-visible{transform:translateY(calc(var(--u)*-8)) rotate(0)}
 .load.ask{pointer-events:auto}
+
+.heat{right:calc(var(--u)*26);top:calc(var(--u)*72);display:flex;gap:calc(var(--u)*1)}
+.heat.hide{transform:translateY(calc(var(--u)*-16))}
+.pin.pop{animation:pin .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pin{0%{transform:scale(2.6) rotate(-50deg);opacity:0}45%{opacity:1}}
+.heat.blink{animation:blink 1s steps(2,jump-none) infinite}
+@keyframes blink{0%{opacity:1}100%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.pin.pop{animation:none}.heat.blink{animation:none;opacity:.55}}
+html:not(.cz) .tRoll,html.rd .tRoll{display:none}
+.tc.rd .heat{display:none}
