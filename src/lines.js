@@ -32,3 +32,11 @@ export const PEACE = ['Okay. Don’t do it again.', 'That’s all we wanted.', '
 export const TOOLATE = ['Too late for that!', 'Sorry doesn’t cut it!', 'You should’ve thought of that before!'];
 export const HITBACK = ['Oh, it’s on!', 'Right back at you!', 'You’re going to regret that!'], OUCH = ['Hey! Who threw that?', 'That went down my neck!', 'Real mature!', 'Right in the ear!'];
 export const POOP = ['Is that… oh, no.', 'That was NOT snow.', 'My new jacket!', 'It’s in my goggles!', 'Ew! It’s warm!', 'What are they feeding that thing?', 'Did that bird have a person on it?', 'Isn’t that supposed to be good luck?', 'I just washed this!', 'It got my hot chocolate!', 'Why is it so BIG?'];
+export const SEEN = ['Hey! What are you doing?', 'What is THAT?', 'Is that… a trap?', 'Um, excuse me? People ski here!', 'I saw that!', 'You can’t put that there!'];
+export const TRAP = {
+  wire: ['Who put a wire there?', 'I tripped on nothing!', 'My teeth!', 'Did that wire just twang?', 'Since when is there a wire here?'],
+  pit: ['Hello? Can somebody get a rope?', 'This was NOT on the trail map.', 'Is it always this deep?', 'I’m fine! I live here now.', 'Did you see a sign? I didn’t see a sign.', 'Hey, there’s a phone down here.'],
+  net: ['Get me down from here!', 'Is this the lift?', 'I can see my car from here.', 'I’m a skier, not a salmon!', 'Okay, very funny. Who did this?', 'The view’s nice, at least.'],
+  ice: ['Why is there a skating rink here?', 'Whoa, whoa, WHOA!', 'They call this packed powder?', 'I can’t feel my edges!'],
+  gun: ['Where did that come from?', 'We’re under attack!', 'Did that tree just shoot me?', 'Incoming!', 'Who has a CANNON?'],
+};

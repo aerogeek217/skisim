@@ -4,7 +4,7 @@ import { view, slot } from './view.js';
 import { U, NOISE, ATMO, SHADOW, LIT, mat } from './shaders.js';
 import SURFC from './surfc.webp'; import SURFN from './surfn.webp';
 // surface kinds
-export const K = { paint: 0, steel: 1, boards: 2, planks: 3, glass: 4, lamp: 5, stone: 6, snow: 7, rubber: 8, red: 9, screen: 10, wall: 11, lodge: 12, fur: 13, cloth: 14, shop: 15, sheet: 16, vinyl: 17, concrete: 18, tread: 19, shingle: 20, timber: 21, tint: 22, alu: 23, mesh: 24, gloss: 25, tire: 26 };
+export const K = { paint: 0, steel: 1, boards: 2, planks: 3, glass: 4, lamp: 5, stone: 6, snow: 7, rubber: 8, red: 9, screen: 10, wall: 11, lodge: 12, fur: 13, cloth: 14, shop: 15, sheet: 16, vinyl: 17, concrete: 18, tread: 19, shingle: 20, timber: 21, tint: 22, alu: 23, mesh: 24, gloss: 25, tire: 26, ice: 27 };
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 // real surfaces: siding, planks, timber, stone, ribbed sheet, vinyl, concrete, tread plate, zinc, paint, rubber, shingles
 const blank = () => { const t = new THREE.DataArrayTexture(new Uint8Array(12 * 4).fill(128), 1, 1, 12); t.needsUpdate = true; return t; };
@@ -74,6 +74,7 @@ void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;int k=int(vC.a+.5);vec3
  else if(k==26){gl=surf(10,vU*1.5,1.,1.,a,n);sp=.4;}
  else if(k==24){vec2 q=abs(fract(vU*vec2(14.,34.))-.5);float w=fwidth(vU.x*14.);if(w<.6&&max(q.x,q.y)<.36)discard;if(w>=.6)a*=.7;gl=.6;sp=1.;met=.4;}
  else if(k==4){vec3 R=reflect(-V,n);float fr=.06+.94*pow(1.-max(dot(n,V),0.),5.);vec3 c=mix(uGround*.3,skyLum(normalize(vec3(R.x,max(R.y,.02),R.z))),smoothstep(-.05,.05,R.y))*fr*.95+a*.02*ambient(n,1.);float s=pow(max(dot(R,uLDir),0.),600.)*8.;c+=mainLight(vP.y)*sunlit(vP,n)*s*.1+vec3(1.,.62,.3)*uGlow*uNight*.016;o=vec4(aerial(c,vP),1.);return;}
+ else if(k==27){float m=vn(vP.xz*.8),q=abs(vn(vP.xz*1.2+vn(vP.xz*3.7)*.7)-.5);n=normalize(n+(vec3(vn(vP.xz*2.6),0.,vn(vP.zx*2.4+7.))-.5)*.05);a=mix(vec3(.62,.79,.88),vec3(.30,.52,.68),m*m);a=mix(a,vec3(.93),(1.-smoothstep(.0,.016,q))*.55);vec3 R=reflect(-V,n);float fr=.06+.94*pow(1.-max(dot(n,V),0.),4.);vec3 c=lit(vP,n,a,1.,sunlit(vP,n),.14,1.6)*(1.-fr*.85)+skyLum(normalize(vec3(R.x,max(R.y,.03),R.z)))*fr;float s=pow(max(dot(R,uLDir),0.),420.)*6.;c+=mainLight(vP.y)*sunlit(vP,n)*s*.15;o=vec4(aerial(c,vP),1.);return;}
  else if(k==5){em=a*(uNight*.35+.0);a=mix(a,vec3(.8),.5);}
  else if(k==22){vec3 R=reflect(-V,n);float nv=max(dot(n,V),0.),fr=.07+.93*pow(1.-nv,5.);vec3 T=normalize(-V+n*-.25);vec3 gd=uGround*.32;vec3 bk=mix(gd,skyLum(normalize(vec3(T.x,max(T.y,.03),T.z))),smoothstep(-.10,.12,T.y));vec3 re=mix(gd,skyLum(normalize(vec3(R.x,max(R.y,.02),R.z))),smoothstep(-.06,.06,R.y));float in_=.55+.45*smoothstep(.0,.5,abs(vO.y+3.3));vec3 c=re*fr*1.15+bk*a*(.10+.34*nv)*in_;float s=pow(max(dot(R,uLDir),0.),900.)*8.;c+=mainLight(vP.y)*sunlit(vP,n)*s*.12;o=vec4(aerial(c,vP),1.);return;}
  else if(k==6){gl=.4+.6*surf(3,vU*.55,1.,1.,a,n);sp=.35;}

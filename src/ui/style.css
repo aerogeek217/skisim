@@ -30,7 +30,7 @@
 .prompt .kc{position:absolute;left:calc(var(--u)*12);top:50%;transform:translateY(-50%)}
 .run{left:calc(var(--u)*30);top:calc(var(--u)*26);transform-origin:50% -20%}
 .run.hide{transform:rotate(-4deg) translateY(calc(var(--u)*-90))}
-.say{left:50%;bottom:calc(var(--u)*110);transform:translateX(-50%) rotate(-.8deg)}
+.say{left:50%;bottom:max(calc(var(--u)*110),var(--pt,0px));transform:translateX(-50%) rotate(-.8deg)}
 .say.hide{transform:translateX(-50%) translateY(calc(var(--u)*24)) rotate(-2deg)}
 .guide{left:50%;top:calc(var(--u)*22);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
 .guide .arr{transition:transform .25s}
@@ -155,5 +155,5 @@ html:not(.cz) .tRoll,html.rd .tRoll{display:none}
 .inrp .mob,.inrp .talk{opacity:0!important}
 .tc .opts{flex-wrap:wrap}
 .tc .prompt{gap:calc(var(--u)*12);flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(var(--u)*600)}
-@media (max-aspect-ratio:1/1){.tc .prompt{max-width:96vw}.tc .say{bottom:calc(var(--u)*440)}}
+@media (max-aspect-ratio:1/1){.tc .prompt{max-width:96vw}.tc .say{bottom:max(calc(var(--u)*440),var(--pt,0px))}}
 .card.shy{opacity:0!important}

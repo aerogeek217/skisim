@@ -19,6 +19,7 @@ export function finds(g) {
   if (wild('abom') && same('abom')) add('abom', 'The abominable snowman', 'Knocks down trees. Doesn’t notice.', 1, () => beast(g, 'abom'));
   if (kin('grizzly') === 'hodag') { if (wild('grizzly')) add('hodag', 'The Hodag', 'Mind the spikes.', 3, () => beast(g, 'hodag')); } else if (wild('grizzly') && same('grizzly')) add('grizzly', 'The grizzly bear', 'Supposed to be asleep until April.', 2, () => beast(g, 'grizzly'));
   if (g.drive.list.some(v => v.k === 'eagle' && v.home)) add('eagle', 'The golden eagle', 'Wanted for what it did to the lift line.', 4, () => parked(g, 'eagle', 8));
+  if (g.traps) add('bag', 'A bag of traps', 'Five ways to ruin somebody’s run.', 5, () => { const b = g.traps.best(); if (b) g.go(b[0], b[1], b[2], 'Set one, then go and hide in the trees.', () => { g.traps.pickT = 25; }); });
   return L;
 }
 
