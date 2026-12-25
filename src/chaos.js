@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { view } from './view.js';
 import { clamp, sstep } from './mountain.js';
 import { newPose, poseSki, poseBoard, poseStand } from './crew.js';
-import { Doll, Loose, Near, mix, copyPose, HD, FL, NP } from './doll.js';
+import { Doll, Loose, Near, mix, rise, copyPose, HD, FL, NP } from './doll.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), R = Math.random, TAU = 6.283185, near = a => Math.atan2(Math.sin(a), Math.cos(a));
 const H = (i, k = 0) => { let h = Math.imul(i + 1, 374761393) + Math.imul(k + 7, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const SHOUT = ['Hey! Watch where you’re going!', 'Whoa! Slow down!', 'My skis! Has anyone seen my skis?', 'I’m okay! I’m okay.', 'I just got these skis.', 'Did anyone get that on video?', 'Who taught you to ski?', 'I had the right of way!', 'That was amazing. Do it again!', 'My hot chocolate!', 'Where’s my other pole?', 'You could’ve just said hello!', 'I’m telling ski patrol!', 'I think I swallowed some snow.'], SHOUTB = ['Hey! Watch where you’re going!', 'Whoa! Slow down!', 'I’m okay! I’m okay.', 'Did anyone get that on video?', 'That was amazing. Do it again!', 'I had the right of way!', 'Dude! Not cool!', 'My hot chocolate!', 'I’m telling ski patrol!', 'I think I swallowed some snow.'];
@@ -109,7 +109,7 @@ export class Chaos {
   at(b) { return { x: b.x, y: b.y + 1.5, z: b.z }; }
   startGear(b) { this.stance(b, b.P0, 1); b.st = 'gear'; b.t = 0; }
   home(b) { b.t = 0; if (b.kind === 'ride' && !b.ref) { const a = this.g.people.hire(b); if (a) { b.ref = a; b.kind = 'agent'; } } if (b.kind === 'agent' || b.ref?.racer) return this.finish(b); b.st = b.kind === 'line' || b.kind === 'ride' ? 'stay' : 'home'; }
-  stroll(b, x, z, dt, stop) { const dx = x - b.x, dz = z - b.z, D = Math.hypot(dx, dz); if (D < stop) return true; const w = Math.atan2(dx, -dz), e = near(w - b.yaw); b.yaw += clamp(e, -3.4 * dt, 3.4 * dt); const v = 1.35 * clamp(1.4 - Math.abs(e), .1, 1); b.x += dx / D * v * dt; b.z += dz / D * v * dt; b.y = this.h(b.x, b.z); b.ph += dt * 5.6 * (v / 1.35); return false; }
+  stroll(b, x, z, dt, stop) { const dx = x - b.x, dz = z - b.z, D = Math.hypot(dx, dz); if (D < stop) return true; const w = Math.atan2(dx, -dz), e = near(w - b.yaw); b.yaw += clamp(e, -3.4 * dt, 3.4 * dt); const v = 1.2 * clamp(1.4 - Math.abs(e), .1, 1); b.x += dx / D * v * dt; b.z += dz / D * v * dt; b.y = this.h(b.x, b.z); b.ph += dt * v * 5.72; return false; }
   // back on their feet: walking, waving, shaking a fist, or on their skis again
   stance(b, s, still) {
     const F = V(Math.sin(b.yaw), 0, -Math.cos(b.yaw)), p = V(b.x, b.y, b.z), pl = this.g.pl, tp = V(pl.p.x - b.x, 0, pl.p.z - b.z), look = tp.length() < 45 ? tp.normalize() : F.clone(); look.y = .02; const up = b.st === 'up' ? sstep(0, 1.25, b.t) : 1, cr = (1 - up) * .95;
@@ -118,7 +118,7 @@ export class Chaos {
     return s;
   }
   draw(b) {
-    const P = this.g.people, crew = this.g.crew, st = b.st, gone = st === 'fly' || st === 'lie' || st === 'ball'; if (!crew.shows(b.x, gone ? b.d.c.y - .8 : b.y, b.z)) return; const row = P.row(b.id, () => b.look, 1); if (!row) return; let s = this.s; if (gone) { b.d.pose(s, st === 'fly' ? clamp(b.d.air * 4, 0, 1) : .35); if (!b.board) { s.gear = b.lost || b.kind === 'liftie' ? 'none' : 'ski'; s.poles = false; } } else if (st === 'up') { const k = sstep(.05, 1, b.t / 1.25); this.stance(b, this.s1); copyPose(s, b.P0); const g0 = this.s1.gear; mix(s, b.P0, this.s1, k); s.gear = g0; s.poles = this.s1.poles && k > .9; s.pel.y += Math.sin(k * Math.PI) * .05; }
+    const P = this.g.people, crew = this.g.crew, st = b.st, gone = st === 'fly' || st === 'lie' || st === 'ball'; if (!crew.shows(b.x, gone ? b.d.c.y - .8 : b.y, b.z)) return; const row = P.row(b.id, () => b.look, 1); if (!row) return; let s = this.s; if (gone) { b.d.pose(s, st === 'fly' ? clamp(b.d.air * 4, 0, 1) : .35); if (!b.board) { s.gear = b.lost || b.kind === 'liftie' ? 'none' : 'ski'; s.poles = false; } } else if (st === 'up') { const k = sstep(.05, 1, b.t / 1.25); this.stance(b, this.s1); copyPose(s, b.P0); const g0 = this.s1.gear; rise(s, b.P0, this.s1, k, this.h); s.gear = g0; s.poles = this.s1.poles && k > .9; }
     else if (st === 'gear') { const k = sstep(0, .8, b.t), f = b.foot; b.foot = 0; const kk = b.k; b.k = []; this.stance(b, this.s1); b.k = kk; b.foot = f; mix(s, b.P0, this.s1, k); if (!f) for (let i = 0; i < 2; i++) { s.ski[i].p.copy(this.s1.ski[i].p); s.ski[i].m.copy(this.s1.ski[i].m); } let n = 0; for (const q of kk) if (q.kind === 'ski' && n < 2) { const T = this.s1.ski[n]; s.ski[n].p.lerpVectors(q.p, T.p, k); s.ski[n].p.y += Math.sin(k * Math.PI) * .25; q0.setFromRotationMatrix(q.matrix()); q1.setFromRotationMatrix(T.m); s.ski[n].m.makeRotationFromQuaternion(q0.slerp(q1, k)); n++; } s.gear = 'ski'; s.poles = k > .55; }
     else if (st !== 'held') this.stance(b, s);
     if (st === 'held') b.hold.pose(b, s); crew.draw(row, s, b.D); if (st !== 'gear') this.drawGear(b, row, crew); else if (b.t < .44) for (const q of b.k) if (q.kind === 'pole') this.one(q, row, crew, b.D);

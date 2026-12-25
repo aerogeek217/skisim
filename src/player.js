@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { clamp, sstep, MOGUL_H, ROLL_H, CHOP_H } from './mountain.js';
 import { newPose, poseSki, poseBoard } from './crew.js';
-import { Doll, Near, mix, copyPose, wall } from './doll.js';
+import { Doll, Near, rise, copyPose, wall } from './doll.js';
 import { railY, railUp } from './park.js';
 import { core, reach } from './trees.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), G = 9.81;
@@ -151,10 +151,10 @@ export class Player {
   updatePose(dt, i) {
     const s = this.pose, sp = this.speed; const vl = V(this.v.x, 0, this.v.z); const want = sp > 1.2 ? vl.normalize() : this.fwd(); if (Math.abs(i.steer) > .05 && !this.air) want.applyAxisAngle(UP, -i.steer * .35); want.y = this.air ? -.25 : -.12 - this.n.y * .0; this.look.lerp(want, 1 - Math.exp(-dt * 6)); if (i.lookYaw) { /* free look */ }
     const L = this.look.clone(); if (i.lookYaw || i.lookPitch) { L.applyAxisAngle(UP, -(i.lookYaw || 0)); L.y += i.lookPitch || 0; }
-    const gear = this.gear; if (this.fallT > 0 && !this.upT) { this.doll.pose(s, clamp(this.doll.air * 4, 0, 1)); if (this.bare) { s.gear = 'none'; s.poles = false; } else if (this.focus) { s.gear = gear; s.poles = false; } else if (gear !== 'board') { s.gear = 'ski'; s.poles = true; for (let k = 0; k < 2; k++) s.pole[k].set(k ? .5 : -.5, -1, .4); } return s; } const up = this.upT ? sstep(0, .85, this.upT) : 1;
+    const gear = this.gear; if (this.fallT > 0 && !this.upT) { this.doll.pose(s, clamp(this.doll.air * 4, 0, 1)); if (this.bare) { s.gear = 'none'; s.poles = false; } else if (this.focus) { s.gear = gear; s.poles = false; } else if (gear !== 'board') { s.gear = 'ski'; s.poles = true; } return s; } const up = this.upT ? sstep(0, .85, this.upT) : 1;
     const m = { p: this.p, f: this.fwd(), n: this.air ? V(0, 1, 0).lerp(this.n, .5).normalize() : this.n, lean: this.lean, edge: this.edge, crouch: this.crouch, twist: this.twist, wedge: this.wedge, tuck: this.tuck, air: this.airA > .5 && this.air ? this.airA : this.air ? this.airA : 0, plant: this.plant, skate: this.skate, phase: this.air ? this.airT * 6 : this.phase, look: L, lookFixed: !!(i.lookYaw), breath: this.breath, gnd: this.air ? null : this.fg, sink: this.sink, sw: this.sw, idle: this.idle, grab: this.grab, pitch: this.pitch, goofy: this.goofy, flow: this.flow, unstrap: this.unstrap, sway: 0 };
     if (up < 1) { m.crouch = .95 - up * .85; m.idle = 1; m.lean = m.edge = 0; m.air = 0; m.gnd = this.fg; } else if (this.wob > .15 && !this.air) { const w = this.wob - .15, t = this.breath; m.lean += Math.sin(t * 11) * .20 * w; m.edge += Math.sin(t * 14 + 1) * .22 * w; m.twist += Math.sin(t * 9 + 2) * .4 * w; m.crouch = Math.min(1, m.crouch + w * .35 + Math.sin(t * 12) * .08 * w); }
-    gear === 'board' ? poseBoard(s, m) : poseSki(s, m); if (this.shake > .03 || this.flinch > .02) this.brace(s, m); if (this.cast) this.plaster(s, m); if (up < 1) { copyPose(this.p1, s); mix(s, this.p0, this.p1, up); } return s;
+    gear === 'board' ? poseBoard(s, m) : poseSki(s, m); if (this.shake > .03 || this.flinch > .02) this.brace(s, m); if (this.cast) this.plaster(s, m); if (up < 1) { copyPose(this.p1, s); rise(s, this.p0, this.p1, up, this.fg); s.gear = this.p1.gear; } return s;
   }
   // in plaster from head to toe: arms stuck straight out, nothing bends
   plaster(s, m) { const t = this.breath; for (let i = 0; i < 2; i++) { const sd = i ? 1 : -1; s.hand[i].set(sd * .62, .24 + .03 * Math.sin(t * .8 + i), -.10).applyMatrix4(s.chM).add(s.pel); s.elbow[i].set(0, -1, .2); s.pole[i].set(sd * .85, -.45, .25).applyMatrix4(s.chM); } }
