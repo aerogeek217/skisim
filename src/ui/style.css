@@ -109,3 +109,10 @@ html:not(.rd) .tBar,html.rd .tJump,html.rd .tSlow{display:none}
 .tc .ride{bottom:auto;top:calc(var(--u)*84);right:calc(var(--u)*26)}
 @media (max-aspect-ratio:1/1){.tc .card{bottom:auto;top:calc(var(--u)*150)}.tc .prompt{bottom:calc(var(--u)*300)}.tc .say{bottom:calc(var(--u)*370)}.tc .run{top:calc(var(--u)*84)}}
 .sorry.small{top:calc(var(--u)*30);transform:translateX(-50%);font-size:calc(var(--u)*16);padding:1em 1.4em;max-width:34em}
+.tix{--u:calc(var(--uu)*min(1.06,var(--pw)/1180));position:absolute;inset:0;margin:auto;width:max-content;height:max-content;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*22);pointer-events:auto}
+.tix .row{display:grid;grid-template-columns:repeat(4,auto);gap:calc(var(--u)*24)}
+@media (max-aspect-ratio:1/1){.tix{--u:calc(var(--uu)*min(1.45,var(--pw)/600,var(--ph)/950))}.tix .row{grid-template-columns:repeat(2,auto);gap:calc(var(--u)*20) calc(var(--u)*26)}}
+.tix canvas,.load .tix canvas{transform:none;max-height:none;filter:drop-shadow(0 calc(var(--u)*7) calc(var(--u)*12) rgba(0,0,0,.42))}
+.tk{transform:rotate(-1.6deg)}.tk:nth-child(2n){transform:rotate(1.3deg)}.tk:nth-child(3n){transform:rotate(-.6deg)}
+.tk:hover,.tk:focus-visible{transform:translateY(calc(var(--u)*-8)) rotate(0)}
+.load.ask{pointer-events:auto}

@@ -1,0 +1,78 @@
+{
+ "id": "jackson-hole",
+ "name": "Jackson Hole",
+ "crs": "EPSG:32612",
+ "epsg": 32612,
+ "origin": [
+  512000,
+  4827000
+ ],
+ "osm_bbox": [
+  -110.9,
+  43.56,
+  -110.8,
+  43.63
+ ],
+ "near": {
+  "box": [
+   -3300,
+   -2200,
+   2844,
+   2408
+  ],
+  "res": 3
+ },
+ "mid": {
+  "box": [
+   -9216,
+   -9216,
+   9216,
+   9216
+  ],
+  "res": 12
+ },
+ "far": {
+  "half": 49152,
+  "zoom": 11,
+  "res": 64
+ },
+ "exclude_lifts": [
+  "Kids Ranch Magic Carpet"
+ ],
+ "exclude_west_of": -1000000000.0,
+ "lat": 43.59,
+ "lon": -110.85,
+ "tz": "America/Denver",
+ "treeline": 3020,
+ "alpine": 2860,
+ "woods_from": 1960,
+ "grooming": {
+  "groomed": [],
+  "half": [],
+  "natural": []
+ },
+ "rename": {
+  "Moose Creek Quad": "Moose Creek",
+  "Thunder Quad Chair": "Thunder",
+  "Sublette Quad Chair": "Sublette",
+  "Apres Vous High Speed Quad": "Apres Vous",
+  "Teewinot High Speed Quad": "Teewinot",
+  "Casper Bowl High Speed Quad": "Casper",
+  "Marmot Double": "Marmot",
+  "Union Pass Quad": "Union Pass",
+  "Teton Lift": "Teton",
+  "Sweetwater Gondola Upper": "Sweetwater upper gondola",
+  "Sweetwater Gondola Lower": "Sweetwater Gondola",
+  "Solitude Station Magic Carpet": "Magic Carpet"
+ },
+ "fast": [
+  "Thunder",
+  "Sublette",
+  "Teton"
+ ],
+ "parks": {
+  "Antelope Flats Park": [
+   "Antelope Flats"
+  ]
+ }
+}

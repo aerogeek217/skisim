@@ -1,6 +1,6 @@
 // How skiing and snowboarding move. Real forces (gravity, edge grip, drag), tuned to feel good.
 import * as THREE from 'three';
-import { clamp, sstep } from './mountain.js';
+import { clamp, sstep, MOGUL_H, ROLL_H, CHOP_H } from './mountain.js';
 import { newPose, poseSki, poseBoard } from './crew.js';
 import { Doll, Near, mix, copyPose, wall } from './doll.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), G = 9.81;
@@ -11,13 +11,13 @@ export class Player {
   constructor(mt, forest) {
     this.m = mt; this.forest = forest; this.p = V(); this.v = V(); this.yaw = 0; this.gear = 'ski'; this.goofy = false; this.easy = true; this.n = V(0, 1, 0); this.pose = newPose(); this.solids = [];
     Object.assign(this, { edge: 0, lean: 0, crouch: .1, twist: 0, wedge: 0, tuck: 0, airT: 0, air: false, airA: 0, sw: false, plant: [0, 0], skate: 0, phase: 0, breath: 0, idle: 1, sink: 0, spin: 0, spun: 0, grab: 0, pitch: 0, sway: 0, fallT: 0, flow: 0, absorb: 0, slip: 0, spray: 0, speed: 0, pre: 0, stuck: 0, hurt: 0, unstrap: 0, bodyH: 0, bodyV: 0, load: 1, still: 0 });
-    this.look = V(0, 0, -1); this.ev = []; this.feel = { groom: 1, wind: 0, mogul: 0, rock: 0, dens: 0, road: 0, powder: 0 }; this.weather = { fresh: .4 }; this.on = null;
+    this.look = V(0, 0, -1); this.ev = []; this.feel = { groom: 1, wind: 0, chop: 0, mogul: 0, rock: 0, dens: 0, road: 0, powder: 0 }; this.weather = { fresh: .4 }; this.on = null;
     this.fg = (x, z) => this.m.height(x, z); this.cells = new Map(); this.doll = new Doll(); this.p0 = newPose(); this.p1 = newPose(); this.N = V(0, 1, 0); this.upT = 0; this.shake = 0; this.balance = 1; this.flinch = 0;
   }
   // the smoothed ground the body follows; legs soak up the rest
-  soft(x, z) { const h = this.m.baseHeight(x, z), mg = this.feel.mogul; return h + (mg > .02 ? this.m.detail(0, x, z) * .62 * mg * .45 : 0) + this.m.detail(1, x, z) * .16 * (1 - this.feel.groom) * .6; }
+  soft(x, z) { const h = this.m.baseHeight(x, z), mg = this.feel.mogul; return h + (mg > .02 ? this.m.detail(0, x, z) * MOGUL_H * mg * .42 : 0) + this.m.detail(1, x, z) * ROLL_H * (1 - this.feel.groom) * (.6 + this.feel.powder * .7) + (this.feel.chop > .05 ? this.m.detail(4, x, z) * CHOP_H * this.feel.chop * .3 : 0); }
   place(x, z, yaw, h) { this.p.set(x, 0, z); this.surf(); this.p.y = h ?? this.soft(x, z); this.v.set(0, 0, 0); this.yaw = yaw; this.moving = 0; this.air = false; this.airT = 0; this.fallT = 0; this.upT = 0; this.flinch = 0; this.balance = 1; this.hr = this.fr = undefined; this.calm = 0; this.hop = 0; this.spin = 0; this.sw = false; this.idle = 1; this.lean = this.edge = 0; this.bodyH = 0; this.bodyV = 0; this.fv = undefined; this.lift = 0; this.groundN(); }
-  surf() { const s = this.m.surface(this.p.x, this.p.z); s.powder = clamp((1 - s.groom) * (1 - s.wind * .75) * (1 - s.road) * (.35 + this.weather.fresh * .9), 0, 1); this.feel = s; }
+  surf() { const s = this.m.surface(this.p.x, this.p.z); s.powder = clamp((1 - s.groom) * (1 - s.wind * .75) * (1 - s.road) * (1 - s.chop * .6) * (1 - s.mogul * .65) * (.5 + this.weather.fresh * .75), 0, 1); this.feel = s; }
   groundN() { const e = 1.1, x = this.p.x, z = this.p.z; const a = this.soft(x - e, z), b = this.soft(x + e, z), c = this.soft(x, z - e), d = this.soft(x, z + e); this.n.set(a - b, 2 * e, c - d).normalize(); return this.n; }
   fwd() { return V(Math.sin(this.yaw), 0, -Math.cos(this.yaw)); }
   event(k, d) { this.ev.push([k, d]); }
@@ -45,7 +45,7 @@ export class Player {
     // ---- on the snow ----
     const n = this.groundN(), f0 = this.fwd(), f = f0.addScaledVector(n, -f0.dot(n)).normalize(), r = V().crossVectors(f, n); let vf = v.dot(f), vr = v.dot(r); let sp = Math.hypot(vf, vr);
     // grip by snow and by gear
-    const pw = s.powder; const ice = s.wind * (1 - this.weather.fresh * .6); let grip = (board ? 9.5 : 11.5) * (1 - ice * .42) * (1 - pw * .28) * (1 - s.mogul * .15); if (easy) grip *= 1.18; const latMax = (board ? 7.2 : 8.4) * (1 - ice * .28) * (1 - pw * .22) * (easy ? .92 : 1);
+    const pw = s.powder; const ice = s.wind * (1 - this.weather.fresh * .6); let grip = (board ? 9.5 : 11.5) * (1 - ice * .42) * (1 - pw * .28) * (1 - s.mogul * .15) * (1 - s.chop * .1); if (easy) grip *= 1.18; const latMax = (board ? 7.2 : 8.4) * (1 - ice * .28) * (1 - pw * .22) * (easy ? .92 : 1);
     // edge: skis roll quickly, a board takes its time, especially in deep snow
     const roll = board ? 4.4 - pw * 1.4 : 7.2 - pw * 1.6; const st = clamp(i.steer, -1, 1); this.edgeIn = damp(this.edgeIn || 0, st, roll, dt);
     const pivot = board ? 1.75 : 2.15; let w = Math.sign(this.edgeIn) * Math.min(pivot * Math.abs(this.edgeIn) * sstep(-.2, 1.2, sp) + (sp < .8 ? .9 * Math.abs(this.edgeIn) : 0), latMax / Math.max(sp, 2.4) * Math.abs(this.edgeIn) * 1.12);
@@ -72,7 +72,7 @@ export class Player {
     // park jumps: leave the lip at the angle of the ramp
     let lip = 0; if (sp > 4) for (const q of this.m.jumps) { const X = p.x - q.x, Z = p.z - q.z; if (Math.abs(X) > 9 || Math.abs(Z) > 9) continue; const a = X * q.ux + Z * q.uz, va = v.x * q.ux + v.z * q.uz; if (a < -1.4 || a - va * dt >= -1.4 || va < 4 || Math.abs(Z * q.ux - X * q.uz) > 5.4) continue; v.y = va * q.lip * (easy ? .92 : 1) + this.pre * 1.6; this.pre = 0; this.air = true; this.hop = 0; this.airT = 0; this.lift = 0; this.spun = 0; p.y = h1 + .02; this.event('air'); lip = 1; break; }
     // (the snow can push you up but can't pull you down, so keep track of where you'd fly if it let go)
-    if (!lip) { this.vyS = (h1 - p.y) / dt; this.fv = Math.max(this.vyS, (this.fv ?? this.vyS) - G * dt); this.lift = this.fv > this.vyS + 1e-4 ? (this.lift || 0) + (this.fv - this.vyS) * dt : 0; if (this.lift > (easy ? .20 : .13) && sp > 4.5) { this.air = true; this.airT = 0; p.y = h1 + Math.min(.14, this.lift); v.y = this.fv; this.lift = 0; this.spun = 0; this.event('air'); } else { p.y = h1; v.y = vyT; } }
+    if (!lip) { this.vyS = (h1 - p.y) / dt; this.fv = Math.max(this.vyS, (this.fv ?? this.vyS) - G * dt); this.lift = this.fv > this.vyS + 1e-4 ? (this.lift || 0) + (this.fv - this.vyS) * dt : 0; if (this.lift > (easy ? .20 : .13) + pw * .3 + s.chop * .16 + s.mogul * .04 && sp > 4.5) /* soft snow soaks up the small stuff */ { this.air = true; this.airT = 0; p.y = h1 + Math.min(.14, this.lift); v.y = this.fv; this.lift = 0; this.spun = 0; this.event('air'); } else { p.y = h1; v.y = vyT; } }
     // bumps and rollers: watch the snow itself, not the smoothed line your body takes, and let go when it drops away faster than you would
     this.calm = Math.max(0, (this.calm || 0) - dt); if (!this.air && sp > 5) { const ux = v.x / sp, uz = v.z / sp, hr = (this.m.height(p.x + ux * .8, p.z + uz * .8) + this.m.height(p.x, p.z) + this.m.height(p.x - ux * .8, p.z - uz * .8)) / 3; if (this.hr !== undefined) { const vr2 = clamp((hr - this.hr) / dt, -30, 30); this.fr = Math.max(vr2, (this.fr ?? vr2) - G * (easy ? .38 : .5) * dt); this.gap = this.fr > vr2 + 1e-4 ? (this.gap || 0) + (this.fr - vr2) * dt : 0; if (this.gap > .07 && sp > 6.5 && br < .45 && !this.calm) { const kick = clamp(1 + (this.fr - vr2) * .5 + (sp - 6.5) * .11, 1.2, easy ? 3.7 : 4.6); this.air = true; this.hop = 1; this.airT = 0; this.spun = 0; this.lift = 0; p.y = h1 + .05; v.y = this.vyS + kick; this.event('air'); } } this.hr = hr; } else this.hr = this.fr = undefined; if (this.air) { this.hr = this.fr = undefined; this.gap = 0; }
     if (i.jump) { this.pre = Math.min(1, this.pre + dt * 2.6); } else if (this.pre > 0) { if (!this.air) { const pop = (board ? 2.3 : 2.5) + this.pre * 1.5; v.y = Math.max(v.y, this.vyS * .8) + pop; this.air = true; this.hop = 0; this.airT = 0; this.spun = 0; p.y += .06; this.event('pop', pop); } this.pre = 0; }
@@ -83,7 +83,7 @@ export class Player {
     // hips move across just ahead of each new turn, with a light pole touch
     const turn = Math.sign(Math.round(this.edgeIn * 2)); if (turn && turn !== this.lastTurn) { this.lastTurn = turn; if (!board && sp > 3 && sp < 19) { this.plantT = [turn > 0 ? 0 : 1, 0]; this.plantT = turn < 0 ? [1, 0] : [0, 1]; this.plantA = .0001; } } if (this.plantA) { this.plantA += dt; const k = Math.sin(Math.min(1, this.plantA / .42) * Math.PI); this.plant = [this.plantT[0] * k, this.plantT[1] * k]; if (this.plantA > .42) { this.plantA = 0; this.plant = [0, 0]; } }
     const fall = Math.atan2(gt.x, -gt.z), df = wrap(fall - this.yaw); this.twist = damp(this.twist, clamp(df, -1, 1) * .5 * this.flow * (1 - this.tuck) * (board ? .4 : 1), 5, dt); this.airA = damp(this.airA, 0, 9, dt); this.pitch = 0; this.grab = 0;
-    this.sink = damp(this.sink, pw * (.05 + .16 * this.weather.fresh) * (1 - .45 * sstep(4, 15, sp)) * (board ? .8 : 1), 5, dt); this.speed = v.length(); this.spray = clamp((this.slip * .16 + Math.abs(lat) * .035 * sstep(4, 12, sp)) * (.6 + pw), 0, 1.6) + pw * sstep(3, 14, sp) * .55;
+    this.sink = damp(this.sink, pw * (.1 + .2 * this.weather.fresh) * (1 - .45 * sstep(4, 15, sp)) * (board ? .8 : 1), 5, dt); this.speed = v.length(); this.spray = clamp((this.slip * .16 + Math.abs(lat) * .035 * sstep(4, 12, sp)) * (.6 + pw), 0, 1.6) + pw * sstep(3, 14, sp) * .55;
     if (s.rock > .55 && sp > 2) this.event('scrape'); this.pushOut(dt); this.updatePose(dt, i);
     if (easy && sp > 2.5) this.guard(dt);
   }

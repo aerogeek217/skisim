@@ -2,5 +2,5 @@ node_modules/
 data/raw/
 data/work/
 dist/*
-!dist/breckenridge.html
+!dist/skisim.html
 __pycache__/

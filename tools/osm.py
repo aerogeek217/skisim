@@ -1,10 +1,10 @@
-import glob,json,xml.etree.ElementTree as ET,os
+import glob,xml.etree.ElementTree as ET
 from pyproj import Transformer
-C=json.load(open(os.path.join(os.path.dirname(__file__),'breckenridge.json')))
+from resort import C,RAW
 def load():
     t=Transformer.from_crs(4326,C['epsg'],always_xy=True);N={};NT={};W={};R={}
     ids=[];ll=[]
-    for f in glob.glob('data/raw/osm_*.xml'):
+    for f in glob.glob(RAW+'osm_*.xml'):
         r=ET.parse(f).getroot()
         for n in r.iter('node'):
             i=n.get('id')

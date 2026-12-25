@@ -1,10 +1,9 @@
 """Download raw open data for the mountain: OpenStreetMap features, USGS elevation, USGS aerial imagery.
-Everything lands in data/raw/. Safe to re-run: files that already exist are kept."""
+Everything lands in data/raw/<resort>. Safe to re-run: files that already exist are kept."""
 import os,sys,json,urllib.request,urllib.parse,math,time
 from concurrent.futures import ThreadPoolExecutor
 from pyproj import Transformer
-RAW=os.path.join(os.path.dirname(__file__),'..','data','raw');os.makedirs(RAW,exist_ok=True)
-CFG=json.load(open(os.path.join(os.path.dirname(__file__),'breckenridge.json')))
+from resort import C as CFG,RAW
 to_ll=Transformer.from_crs(CFG['crs'],4326,always_xy=True)
 def get(url,path,tries=4):
     if os.path.exists(path) and os.path.getsize(path)>0:return path
@@ -50,6 +49,8 @@ if __name__=='__main__':
     for kind,sv,box,res,px,kw in(('near',DEM,CFG['near']['box'],CFG['near']['res'],1024,dict(ptype='F32')),('mid',DEM,CFG['mid']['box'],CFG['mid']['res'],1024,dict(ptype='F32')),('naip',NAIP,CFG['near']['box'],2,2048,dict(extra='&bandIds=0,1,2,3'))):
         js,k=tiles(kind,sv,B(box),res,px,**kw)
         jobs+=[(j,k) for j in js]
+    if CFG.get('source')=='swiss':jobs=[]   # swiss.py does the ground
+    else:jobs.append(((NAIP,B(CFG['mid']['box']),1536,1536,os.path.join(RAW,'naipmid.tif')),dict(extra='&bandIds=0,1,2,3')))
     with ThreadPoolExecutor(6) as ex2:
         r1=[ex2.submit(osm,b) for b in ex]
         r2=[ex2.submit(lambda a:arc(*a[0],**a[1]),j) for j in jobs]

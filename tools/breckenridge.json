@@ -1,6 +1,0 @@
-{"id":"breckenridge","name":"Breckenridge","crs":"EPSG:32613","epsg":32613,"origin":[408151,4370671],
-"osm_bbox":[-106.119,39.446,-106.034,39.506],
-"near":{"box":[-4200,-3744,2712,2400],"res":3},
-"mid":{"box":[-9816,-9816,8616,8616],"res":12},
-"far":{"half":49152,"zoom":11,"res":64},
-"exclude_lifts":["Resolution","Alpine"],"exclude_west_of":-4000}

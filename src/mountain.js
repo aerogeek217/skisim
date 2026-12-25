@@ -1,5 +1,6 @@
 // Loads a mountain package and answers questions about the ground.
-// World axes: x east, y up (real elevation in metres), z south. The origin sits at the Peak 8 base.
+// World axes: x east, y up (real elevation in metres), z south. At Breckenridge the middle (0, 0) is the Peak 8 base.
+import { R } from './resort.js';
 import * as THREE from 'three';
 
 async function inflate(u8) {
@@ -9,14 +10,14 @@ async function inflate(u8) {
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const sstep = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 
-// Shared repeating detail (64 m tile): R moguls, G soft rolls, B wind ripples, A fine grain.
+// Shared repeating detail (64 m tile), in two layers. First: R moguls, G soft rolls, B wind ripples, A fine grain. Second: R clumps in skied-out snow, G a few ski tracks, B a lot of them (these run along the tile, which gets turned to face downhill).
 // Some mapped buildings are really lift stations. The game builds its own, so these are left out.
 export const isLift = b => !!b.lift || !!b.n && /SuperChair|Alpine Coaster/.test(b.n) && b.k !== 'transportation';
 export const inside = (q, x, z) => { let k = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > z) !== (q[j][1] > z) && x < (q[j][0] - q[i][0]) * (z - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) k = !k; return k; };
 export const DET_N = 512, DET_M = 64;
-export const MOGUL_H = 0.62, ROLL_H = 0.16;
+export const MOGUL_H = 0.86, ROLL_H = 0.16, SOFT_H = 1.15, CHOP_H = 0.2;
 function makeDetail() {
-  const N = DET_N, out = new Float32Array(N * N * 4);
+  const N = DET_N, out = new Float32Array(N * N * 8), M = N * N * 4;
   let seed = 1234567; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
   const lattice = (n) => { const a = new Float32Array(n * n); for (let i = 0; i < a.length; i++) a[i] = rnd() * 2 - 1; return a; };
   const smp = (a, n, x, y) => { x = ((x % n) + n) % n; y = ((y % n) + n) % n; const i = x | 0, j = y | 0; let fx = x - i, fy = y - j; fx = fx * fx * fx * (fx * (fx * 6 - 15) + 10); fy = fy * fy * fy * (fy * (fy * 6 - 15) + 10); const i1 = (i + 1) % n, j1 = (j + 1) % n; return (a[j * n + i] * (1 - fx) + a[j * n + i1] * fx) * (1 - fy) + (a[j1 * n + i] * (1 - fx) + a[j1 * n + i1] * fx) * fy; };
@@ -24,23 +25,30 @@ function makeDetail() {
   const L = [4, 7, 13, 26, 52, 104, 210].map(n => [lattice(n), n]);
   const fb = (u, v, k0, k1, g = .5) => { let s = 0, a = 1; for (let k = k0; k <= k1; k++) { s += a * smp(L[k][0], L[k][1], u * L[k][1], v * L[k][1]); a *= g; } return s; };
   // mogul centres: a jittered, staggered lattice that wraps
-  const G = 15, cs = []; for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) cs.push([(i + (j & 1) * .5 + (rnd() - .5) * .45) / G, (j + (rnd() - .5) * .45) / G, .72 + rnd() * .4]);
+  const G = 16, cs = []; for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) cs.push([(i + (j & 1) * .5 + (rnd() - .5) * .8) / G, (j + (rnd() - .5) * .8) / G, .74 + rnd() * .52]);
   const at = (i, j) => cs[((j + G) % G) * G + ((i + G) % G)];
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const u = (x + .5) / N, v = (y + .5) / N, o = (y * N + x) * 4;
-    const ci = Math.floor(u * G), cj = Math.floor(v * G); let m = 0, w = 0;
+    const mu = u + .013 * fb(u, v, 1, 3), mv = v + .013 * fb(v, u, 1, 3), ci = Math.floor(mu * G), cj = Math.floor(mv * G); let f1 = 9, f2 = 9, w = 0;
     for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) {
-      const c = at(ci + a, cj + b); let dx = u - c[0], dy = v - c[1]; dx -= Math.round(dx); dy -= Math.round(dy);
-      const d2 = (dx * dx + dy * dy) * G * G; const k = Math.exp(-d2 * 2.6) * c[2]; m += k; w = Math.max(w, k);
+      const c = at(ci + a, cj + b); let dx = mu - c[0], dy = mv - c[1]; dx -= Math.round(dx); dy -= Math.round(dy);
+      const d = Math.hypot(dx, dy) * G / c[2]; if (d < f1) { f2 = f1; f1 = d; w = c[2]; } else if (d < f2) f2 = d;
     }
-    out[o] = clamp(m * .55 + w * .55, 0, 1.2) - .45;
+    // a round top, and a trough worn in wherever two of them meet
+    out[o] = (clamp(1 - f1 * f1 * 1.55, -.2, 1) * .62 + sstep(0, .5, f2 - f1) * .38) * (.35 + w * .62) * (1 + .3 * fb(u, v, 0, 1)) - .5;
     out[o + 1] = fb(u, v, 0, 3, .52);
     // wind ripples: crests roughly north-south, sharper on the lee side
     const wu = u + .012 * fb(u, v, 1, 3), wv = v; let r = 0;
     { const q = smp2(L[4][0], 52, 13, wu * 52, wv * 13) * .6 + smp2(L[5][0], 104, 26, wu * 104, wv * 26) * .4; r = 1 - Math.abs(q) * 2.0; r = r * .7 + fb(u, v, 2, 4) * .3; }
     out[o + 2] = r;
     out[o + 3] = fb(u, v, 4, 6, .7);
+    out[M + o] = clamp(fb(u, v, 4, 5, .8) * 1.5 + .1, -.35, 1) * .8 + fb(u, v, 2, 3) * .35;
   }
+  // knock the sharp edges off the moguls
+  { const t = new Float32Array(N * N); for (let k = 0; k < 2; k++) { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let s = 0; for (const [a, b, q] of [[0, 0, .3], [1, 0, .125], [-1, 0, .125], [0, 1, .125], [0, -1, .125], [2, 0, .05], [-2, 0, .05], [0, 2, .05], [0, -2, .05]]) s += q * out[(((y + b + N) % N) * N + (x + a + N) % N) * 4]; t[y * N + x] = s; } for (let i = 0; i < N * N; i++) out[i * 4] = t[i]; } }
+  // old tracks: linked turns down the fall line, each one pressed into the snow with a little ridge either side
+  const lay = (ch, n) => { for (let q = 0; q < n; q++) { const x0 = rnd(), turns = 2 + (rnd() * 4 | 0), A = (.7 + rnd() * 2.6) / DET_M, ph = rnd() * 6.283, w2 = 1 + (rnd() * 2 | 0), B = rnd() * 1.4 / DET_M, hw = (.2 + rnd() * .2) / DET_M, dp = .55 + rnd() * .45; for (let y = 0; y < N; y++) { const v = (y + .5) / N * 6.2832, c = x0 + A * Math.sin(v * turns + ph) + B * Math.sin(v * w2 + ph * 2), k = Math.cos(v * turns + ph), W = hw * (1 + .7 * k * k), R = Math.ceil(W * 2.4 * N) + 1, x1 = Math.floor(c * N); for (let i = -R; i <= R; i++) { const x = ((x1 + i) % N + N) % N, d = Math.abs((x1 + i + .5) / N - c) / W, o = M + (y * N + x) * 4 + ch; const g = d < 1 ? -(1 - sstep(.35, 1, d)) * dp : 0, b = Math.exp(-(((d - 1.35) * 2.6) ** 2)) * .42 * dp; out[o] = g < 0 ? Math.min(out[o], g) : out[o] < -.05 ? out[o] : Math.max(out[o], b); } } } };
+  lay(1, 7); lay(2, 44);
   return out;
 }
 
@@ -53,11 +61,11 @@ export class Mountain {
     await Promise.all(Object.entries(H.grids).map(async ([k, d]) => {
       const raw = await inflate(u8.subarray(base + d.off, base + d.off + d.len)); const { w, h } = d, n = w * h;
       if (d.kind === 'u8') { for (let y = 0; y < h; y++) { let p = 0; for (let x = 0, o = y * w; x < w; x++, o++) raw[o] = p = (p + raw[o]) & 255; } g[k] = { w, h, a: raw }; return; }
-      const f = new Float32Array(n), q = new Int32Array(n), lo = d.lo, st = d.step;
+      const f = new Float32Array(n), q = new Int32Array(n), lo = d.lo + (k === 'near' || k === 'mid' || k === 'far' ? R.up : 0), st = d.step;
       for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o++) {
         let z = (raw[o] << 8) | raw[o + n]; z = (z >>> 1) ^ -(z & 1);
         const a = x ? q[o - 1] : 0, b = y ? q[o - w] : 0, c = x && y ? q[o - w - 1] : 0;
-        q[o] = z + (x && y ? a + b - c : x ? a : y ? b : 0); f[o] = lo + q[o] * st;
+        q[o] = (z + (x && y ? a + b - c : x ? a : y ? b : 0)) & 65535; f[o] = lo + q[o] * st;
       }
       g[k] = { w, h, a: f };
     }));
@@ -70,7 +78,7 @@ export class Mountain {
     const P = p => { const o = []; for (let i = 0; i < p.length; i += 2) o.push([p[i] / 10, -p[i + 1] / 10]); return o; };
     for (const k of ['lifts', 'runs', 'parks', 'roads', 'bld']) for (const o of H[k]) o.pts = P(o.p);
     for (const l of H.lifts) for (const [p, q] of [[l.pts[0], l.pts[1]], [l.pts[l.pts.length - 1], l.pts[l.pts.length - 2]]]) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; for (const b of H.bld) if (b.pts.length > 2) for (const k of [-2, 0, 3, 6]) if (inside(b.pts, p[0] + (q[0] - p[0]) / d * k, p[1] + (q[1] - p[1]) / d * k)) b.lift = 1; }
-    const FIX = { 'y chute': 'Y Chute', 'lake chutes': 'Lake Chutes', 'South col.': 'South Col', 'Power line': 'Power Line' }; for (const k of ['runs', 'lifts']) for (const o of H[k]) if (o.n) o.n = FIX[o.n] || o.n.replace(/^BR (Adult|Kids) Carpet/, 'Beaver Run $1 Carpet').replace('kids Carpet', 'Kids Carpet');
+    const FIX = { 'y chute': 'Y Chute', 'lake chutes': 'Lake Chutes', 'South col.': 'South Col', 'Power line': 'Power Line', Siidewinder: 'Sidewinder', 'Frosty-the-Snowman': 'Frosty the Snowman' }; for (const k of ['runs', 'lifts']) for (const o of H[k]) if (o.n) o.n = FIX[o.n] || o.n.replace(/^BR (Adult|Kids) Carpet/, 'Beaver Run $1 Carpet').replace('kids Carpet', 'Kids Carpet');
     for (const p of H.peaks) { p.x = p.p[0]; p.z = -p.p[1]; }
     m.stampPads(); m.makeParks(); m.makeRollers();
     return m;
@@ -79,7 +87,7 @@ export class Mountain {
   stampPads() {
     const { N } = this; this.pads = [];
     for (const l of this.info.lifts) for (const end of [0, l.pts.length - 1]) {
-      const big = l.t === 'chair_lift' || l.t === 'gondola' || l.t === 't-bar'; if (!big) continue;
+      const big = l.t === 'chair_lift' || l.t === 'gondola' || l.t === 't-bar' || l.t === 'cable_car'; if (!big) continue;
       const p = l.pts[end], q = l.pts[end ? end - 1 : 1]; const dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz);
       const ux = dx / L, uz = dz / L, R = 34, h0 = this.lerp(N, p[0], p[1]);
       const i0 = Math.floor((p[0] - R - N.x) / N.r), i1 = Math.ceil((p[0] + R - N.x) / N.r), j0 = Math.floor((p[1] - R - N.z) / N.r), j1 = Math.ceil((p[1] + R - N.z) / N.r);
@@ -146,7 +154,7 @@ export class Mountain {
   coarse(x, z) { return this.edge(this.N, x, z) > 6 ? this.lerp(this.N, x, z) : this.edge(this.M, x, z) > 30 ? this.lerp(this.M, x, z) : this.lerp(this.F, x, z); }
   detail(ch, x, z) {
     let u = x / DET_M * DET_N - .5, v = z / DET_M * DET_N - .5; const i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, M = DET_N - 1, a = this.det;
-    const t = (p, q) => a[(((q & M) * DET_N) + (p & M)) * 4 + ch];
+    if (ch > 3) ch += DET_N * DET_N * 4 - 4; const t = (p, q) => a[(((q & M) * DET_N) + (p & M)) * 4 + ch];
     return (t(i, j) * (1 - f) + t(i + 1, j) * f) * (1 - g) + (t(i, j + 1) * (1 - f) + t(i + 1, j + 1) * f) * g;
   }
   mask(k, x, z) {
@@ -155,15 +163,15 @@ export class Mountain {
     return ((a[o] * (1 - f) + a[o + 1] * f) * (1 - g) + (a[o + G.w] * (1 - f) + a[o + G.w + 1] * f) * g) / (G.a instanceof Float32Array ? 1 : 255);
   }
   bumps(x, z) {
-    const gr = this.mask('groom', x, z), mg = this.mask('mogul', x, z), rd = this.mask('road', x, z);
-    let h = this.detail(1, x, z) * ROLL_H * (1 - gr * .93) * (1 - rd); if (mg > .01) h += this.detail(0, x, z) * MOGUL_H * mg; return h;
+    const gr = this.mask('groom', x, z), mg = this.mask('mogul', x, z), rd = this.mask('road', x, z), ch = this.mask('chop', x, z);
+    let h = this.detail(1, x, z) * ROLL_H * (1 - gr * .93) * (1 + SOFT_H * (1 - gr) * (1 - ch) * (1 - mg)) * (1 - rd); if (mg > .01) h += this.detail(0, x, z) * MOGUL_H * mg; if (ch > .02) h += this.detail(4, x, z) * CHOP_H * ch; return h;
   }
   height(x, z) { return this.baseHeight(x, z) + (this.edge(this.N, x, z) > 0 ? this.bumps(x, z) : 0); }
   normal(x, z, out, e = .35) {
     const a = this.height(x - e, z), b = this.height(x + e, z), c = this.height(x, z - e), d = this.height(x, z + e);
     const nx = (a - b), nz = (c - d), ny = 2 * e, l = 1 / Math.hypot(nx, ny, nz); return out.set(nx * l, ny * l, nz * l);
   }
-  surface(x, z) { return { groom: this.mask('groom', x, z), mogul: this.mask('mogul', x, z), rock: this.mask('rock', x, z), wind: this.mask('wind', x, z), dens: this.mask('dens', x, z), road: this.mask('road', x, z) }; }
+  surface(x, z) { return { groom: this.mask('groom', x, z), mogul: this.mask('mogul', x, z), rock: this.mask('rock', x, z), wind: this.mask('wind', x, z), chop: this.mask('chop', x, z), dens: this.mask('dens', x, z), road: this.mask('road', x, z) }; }
 
   // ---- textures for the graphics card ----
   makeTextures() {
@@ -173,11 +181,11 @@ export class Mountain {
     T.hN = f32(this.N); T.hM = f32(this.M); T.hF = f32(this.F);
     // Graphics cards only promise 16 textures per shader, and the snow needs a lot of them, so maps that are the same size share one texture as layers.
     const pair = (p, q) => { const a = p.image, b = q.image, d = new Uint8Array(a.data.length * 2); d.set(a.data); d.set(b.data, a.data.length); const t = new THREE.DataArrayTexture(d, a.width, a.height, 2); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = p.minFilter; t.magFilter = p.magFilter; t.generateMipmaps = p.generateMipmaps; t.anisotropy = p.anisotropy; t.needsUpdate = true; return t; };
-    T.mn = pair(rgba(g.groom.w, g.groom.h, [g.groom, g.mogul, g.rock, g.wind]), rgba(g.dens.w, g.dens.h, [g.dens, g.sky, null, null]));   // near: surface, then forest
+    T.mn = pair(rgba(g.groom.w, g.groom.h, [g.groom, g.mogul, g.rock, g.wind]), rgba(g.dens.w, g.dens.h, [g.dens, g.sky, g.chop, null]));   // near: surface, then forest and how skied-out the snow is
     const rd = new THREE.DataTexture(g.road.a, g.road.w, g.road.h, THREE.RedFormat, THREE.UnsignedByteType); rd.minFilter = THREE.LinearMipmapLinearFilter; rd.magFilter = THREE.LinearFilter; rd.generateMipmaps = true; rd.needsUpdate = true; T.road = rd;
     T.mc = pair(rgba(g.mtree.w, g.mtree.h, [g.mtree, g.msky, g.mrock]), rgba(g.ftree.w, g.ftree.h, [g.ftree, g.fsky, g.frock]));   // middle distance, then far
     const sd = new THREE.DataTexture(toHalf(g.sd.a), g.sd.w, g.sd.h, THREE.RedFormat, THREE.HalfFloatType); sd.internalFormat = 'R16F'; sd.minFilter = sd.magFilter = THREE.LinearFilter; sd.needsUpdate = true; T.sd = sd;
-    const d = new THREE.DataTexture(toHalf(this.det), DET_N, DET_N, THREE.RGBAFormat, THREE.HalfFloatType); d.wrapS = d.wrapT = THREE.RepeatWrapping; d.minFilter = THREE.LinearMipmapLinearFilter; d.magFilter = THREE.LinearFilter; d.generateMipmaps = true; d.anisotropy = 8; d.needsUpdate = true; T.det = d;
+    const d = new THREE.DataArrayTexture(toHalf(this.det), DET_N, DET_N, 2); d.format = THREE.RGBAFormat; d.type = THREE.HalfFloatType; d.wrapS = d.wrapT = THREE.RepeatWrapping; d.minFilter = THREE.LinearMipmapLinearFilter; d.magFilter = THREE.LinearFilter; d.generateMipmaps = true; d.anisotropy = 8; d.needsUpdate = true; T.det = d;
     return T;
   }
 }

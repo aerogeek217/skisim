@@ -1,0 +1,86 @@
+{
+ "id": "zermatt",
+ "name": "Zermatt",
+ "source": "swiss",
+ "crs": "EPSG:2056",
+ "epsg": 2056,
+ "origin": [
+  2624000,
+  1092000
+ ],
+ "osm_bbox": [
+  7.67,
+  45.92,
+  7.84,
+  46.045
+ ],
+ "near": {
+  "box": [
+   -4600,
+   -5400,
+   5640,
+   6888
+  ],
+  "res": 4,
+  "step": 0.045
+ },
+ "mid": {
+  "box": [
+   -9216,
+   -9216,
+   9216,
+   9216
+  ],
+  "res": 12
+ },
+ "far": {
+  "half": 49152,
+  "zoom": 11,
+  "res": 64
+ },
+ "exclude_lifts": [
+  "Triftji (stillgelegt)",
+  "Bontadini"
+ ],
+ "exclude_west_of": -1000000000.0,
+ "lat": 45.98,
+ "lon": 7.75,
+ "tz": "Europe/Zurich",
+ "treeline": 2300,
+ "alpine": 2480,
+ "woods_from": 1000,
+ "grooming": {
+  "groomed": [],
+  "half": [],
+  "natural": []
+ },
+ "rename": {
+  "Matterhorn Express 1": "Matterhorn Express",
+  "Matterhorn Express 2": "Schwarzsee gondola",
+  "Matterhorn Express 3": "Furgg - Schwarzsee",
+  "Matterhorn Express 4": "Furgg - Trockener Steg",
+  "Hublot-Express (Gant - Blauherd)": "Hublot Express",
+  "Findelbahn (Eja-Breitenboden)": "Findeln - Breitboden",
+  "Findelbahn (Eja-Sunnegga)": "Findeln - Sunnegga",
+  "Breitboden - Rosenritz": "Rosenritz",
+  "Trockener Steg - Klein Matterhorn Glacier Ride": "Matterhorn Glacier Ride",
+  "Trockener Steg - Matterhorn glacier paradise": "Klein Matterhorn",
+  "Zauberteppich Trockener Steg": "Magic Carpet",
+  "Testa Grigia": "Magic Carpet",
+  "Furggsattel Gletscherbahn": "Furggsattel",
+  "Furgg - Sandiger Boden": "Sandiger Boden",
+  "Sunnegga-Blauherd": "Blauherd",
+  "Blauherd - Rothorn": "Rothorn",
+  "Gant - Hohtälli": "Hohtälli",
+  "Riffelberg-Express": "Riffelberg Express"
+ },
+ "fast": [
+  "Hirli",
+  "Furggsattel",
+  "Patrullarve",
+  "Gifthittli",
+  "Findeln - Breitboden",
+  "Findeln - Sunnegga",
+  "Rosenritz"
+ ]
+}

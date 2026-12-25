@@ -1,0 +1,70 @@
+{
+ "id": "granite-peak",
+ "name": "Granite Peak",
+ "crs": "EPSG:32616",
+ "epsg": 32616,
+ "origin": [
+  288036,
+  4978436
+ ],
+ "osm_bbox": [
+  -89.72,
+  44.905,
+  -89.655,
+  44.945
+ ],
+ "near": {
+  "box": [
+   -1536,
+   -1536,
+   1536,
+   1024
+  ],
+  "res": 2
+ },
+ "mid": {
+  "box": [
+   -9216,
+   -9216,
+   9216,
+   9216
+  ],
+  "res": 12
+ },
+ "far": {
+  "half": 49152,
+  "zoom": 11,
+  "res": 64
+ },
+ "exclude_lifts": [],
+ "exclude_west_of": -1000000000.0,
+ "lat": 44.93,
+ "lon": -89.687,
+ "tz": "America/Chicago",
+ "treeline": 9000,
+ "alpine": 9000,
+ "far_trees": "nlcd",
+ "grooming": {
+  "groomed": [
+   "Exhibition",
+   "Slalom",
+   "Upper Dusky",
+   "Main Event",
+   "Elk Run",
+   "Western Frontier",
+   "Rendezvous",
+   "Legends"
+  ],
+  "half": [
+   "Mission Ridge",
+   "Shadow Ridge",
+   "White Wolf",
+   "Miracle"
+  ],
+  "natural": [
+   "Timberwolf",
+   "Red Quartz"
+  ]
+ },
+ "woods": "leafy"
+}
