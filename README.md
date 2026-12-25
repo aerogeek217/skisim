@@ -20,7 +20,7 @@ You choose when you start, and you can switch any time from the menu.
 
 - Plow into people. They scream, tumble, lose their skis and knock each other over, then get up and tell you what they think.
 - Hit something hard and you'll fly, lose your gear and break a few bones. An x-ray shows you which ones, and ski patrol comes to get you with the sled. You can always press X to get straight back on your feet.
-- Take any snowmobile, snowcat or rescue sled you find, even if somebody's using it.
+- Take any snowmobile or rescue sled you find, even if somebody's using it. Parked snowcats are fair game too.
 - Press F to roll up into a giant snowball that picks up everyone in its way.
 - Cause enough trouble and patrol comes after you, first on skis, then on snowmobiles, then in a helicopter. Lose them, or lose your lift pass.
 
