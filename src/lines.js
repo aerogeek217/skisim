@@ -1,0 +1,33 @@
+// What people say when you get under their skin. In an argument, each pair is you, then them.
+export const ARGUE = {
+  any: [
+    [['You cut me off back there.', 'I was standing still!'], ['Right in my way.', 'It’s a mountain. Go around me!'], ['I have a season pass.', 'Everyone here has a season pass.'], ['Mine’s laminated.', 'That does it.']],
+    [['That jacket’s a bit loud.', 'It’s so people can see me.'], ['They can see you from space.', 'My mom gave me this jacket.'], ['Did she lose a bet?', 'Say one more word about my mom.'], ['One.', 'Okay. Now I’m mad.']],
+    [['Are you lost? The bunny hill’s down there.', 'I’ve been skiing since I was three.'], ['When does it start to show?', 'Excuse me?'], ['I said, when does it start to show?', 'I heard you the first time!'], ['Then why did you ask?', 'Right. That’s it.']],
+    [['You’re standing on my snow.', 'It’s everybody’s snow.'], ['I was saving that bit.', 'You can’t save snow!'], ['Well, not now. You’re on it.', 'What is wrong with you?'], ['Mostly the company.', 'Oh, you’re asking for it.']],
+    [['Is that how you always turn?', 'What’s wrong with my turns?'], ['Nothing, if you’re parking a bus.', 'I took lessons!'], ['I’d ask for my money back.', 'I’d like to see you do better.'], ['I’d like to see you do anything.', 'That’s it!']],
+  ],
+  // they’re on a snowboard and you’re on skis
+  board: [[['Are you going to sit in the middle of the run all day?', 'I was strapping in!'], ['I don’t have to strap in.', 'You look like you’re carrying furniture.'], ['You scraped all the snow off this run.', 'That’s called carving.'], ['That’s called shoveling.', 'Okay, let’s go.']]],
+  // the other way around
+  skis: [[['Nice poles. Are you going hiking?', 'Nice pajamas. Are you going to bed?'], ['You walk like a robot in those boots.', 'At least I can get across a flat bit.'], ['You need four things to do what I do with one.', 'You spend half the day sitting down.'], ['That’s how good I am.', 'Come here and say that.']]],
+  line: [[['Is this the end of the line?', 'Yes. It’s behind me.'], ['I think it starts in front of you.', 'We’ve all been waiting twenty minutes.'], ['Then you’re used to it.', 'The end of the line is back there!'], ['I’m only one person.', 'Hey, everybody! This one’s cutting the line!']]],
+  liftie: [[['Can you make this thing go faster?', 'It only goes one speed.'], ['The other lift’s faster.', 'Then go ride the other lift.'], ['I could run this lift better than you.', 'Please step back behind the line.'], ['Make me.', 'I’ve got a radio, you know.']]],
+  patrol: [[['Shouldn’t you be rescuing someone?', 'I might be in a minute.'], ['Is that a threat?', 'You went past a slow sign back there.'], ['I don’t brake for signs.', 'I noticed.'], ['What are you going to do, take my pass?', 'Funny you should say that.']]],
+};
+export const SORRY = ['Sorry. My fault.', 'You’re right. Sorry.', 'Sorry. I haven’t had lunch.'];
+export const FINE = ['It’s fine. Have a good one.', 'Okay. We’re good.', 'Apology accepted. Nice jacket, by the way.', 'Don’t worry about it.'];
+export const QUIET = ['That’s what I thought.', 'Nothing to say? Good.', 'Cat got your tongue?'];
+export const BYE = ['Yeah, keep skiing!', 'That’s right, run away!', 'Hey! I wasn’t finished!'];
+export const ROBBED = { skis: ['Hey! Those are my skis!', 'My skis! Stop!', 'I’m still paying for those!'], board: ['Hey! That’s my board!', 'My board! Stop!', 'How am I supposed to get down?'], poles: ['Hey! My poles!', 'Give me back my poles!', 'Who steals poles?'] };
+export const CALLS = ['Come back here with my stuff!', 'Somebody stop them!', 'Do you know how hard it is to run in these boots?', 'Thief!'];
+export const GIVEUP = ['Fine! Keep them!', 'I’m telling ski patrol!', 'I’ll remember that jacket!'];
+export const GOTBACK = ['Thank you.', 'I’ll take those.', 'Get your own!'];
+export const RIOT = ['That’s the one! Get them!', 'I’ve had enough. Who’s with me?', 'Everybody, get them!'];
+export const CHASE = ['Get them!', 'There they are!', 'You can’t ski forever!', 'Cut them off!', 'I took a day off for this!', 'Get back here!', 'Somebody head them off!', 'Don’t let them get on a lift!'];
+export const WORN = ['I can’t feel my legs!', 'Go on without me!', 'These boots are killing me!', 'I need a hot chocolate.', 'Slow down so we can catch you!'];
+export const RING = ['Not so fast now, are you?', 'Say you’re sorry!', 'This one’s for my skis!', 'And this one’s for my hot chocolate!', 'Who’s laughing now?'];
+export const ROLL = ['Roll them up!', 'Everybody push!', 'Down you go!'];
+export const PEACE = ['Okay. Don’t do it again.', 'That’s all we wanted.', 'Apology accepted. This time.'];
+export const TOOLATE = ['Too late for that!', 'Sorry doesn’t cut it!', 'You should’ve thought of that before!'];
+export const HITBACK = ['Oh, it’s on!', 'Right back at you!', 'You’re going to regret that!'], OUCH = ['Hey! Who threw that?', 'That went down my neck!', 'Real mature!', 'Right in the ear!'];

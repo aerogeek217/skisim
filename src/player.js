@@ -49,7 +49,7 @@ export class Player {
   // knocked off balance: a lurch to one side, a little speed gone, and on Realistic too many of these will put you down
   jolt(hit, side) { const e = this.easy; this.v.multiplyScalar(1 - Math.min(.3, (e ? .006 : .011) * hit + .015)); this.lean = clamp(this.lean - side * Math.min(.5, .1 + hit * .025), -1, 1); this.bodyV -= Math.min(3, .8 + hit * .12); this.shake = Math.min(1, this.shake + .25 + hit * .04); this.yaw += (Math.random() - .5) * .05 * Math.min(4, hit * .4); this.balance -= e ? 0 : hit * .036; if (this.balance < 0) { this.balance = 1; this.fall(hit); } }
   // input: { steer -1..1, brake 0..1, go 0..1 (tuck / skate), jump bool, grab bool }
-  step(dt, i) { this.turning = Math.abs(i.steer || 0) > .15;
+  step(dt, i) { if (this.leap > 0) { this.leap -= dt; i = { ...i, jump: true }; } this.turning = Math.abs(i.steer || 0) > .15;
     if (this.squeeze > 0) this.squeeze -= dt; this.pin = Math.max(0, (this.pin || 0) - dt * .3);
     const board = this.gear === 'board', easy = this.easy, p = this.p, v = this.v; this.ev.length = 0; this.surf(); const s = this.feel; this.breath += dt * (1.3 + this.speed * .12);
     if (this.mount) { this.mount(dt, i); return; }

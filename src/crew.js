@@ -37,7 +37,7 @@ float seg2(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
 uniform highp sampler2D tPal;vec3 pal(float row,int k){return texelFetch(tPal,ivec2(k,int(row+.5)),0).rgb;}
 `;
 export class Crew {
-  constructor(scene, shadowScene, near, far, mid, max = 96) {
+  constructor(scene, shadowScene, near, far, mid, max = 120) {
     this.max = max; this.V = V; this.small = new Float32Array(max); this.tap = null; this.bones = new Float32Array(max * 48 * 4); this.tB = new THREE.DataTexture(this.bones, 48, max, THREE.RGBAFormat, THREE.FloatType); this.pal = new Float32Array(max * 8 * 4); this.tP = new THREE.DataTexture(this.pal, 8, max, THREE.RGBAFormat, THREE.FloatType); this.tP.needsUpdate = true;
     const un = { tB: { value: this.tB }, tPal: { value: this.tP }, uFrost: { value: 0 }, uHide: { value: -1 } }; this.un = un;
     const SK = `in vec4 aGA,aBI,aBW;in float iRow;uniform highp sampler2D tB,tPal;uniform vec3 uCam;mat4x3 bm(float b){int c=int(b+.5)*3,r=int(iRow+.5);vec4 a=texelFetch(tB,ivec2(c,r),0),e=texelFetch(tB,ivec2(c+1,r),0),f=texelFetch(tB,ivec2(c+2,r),0);return mat4x3(a.xyz,vec3(a.w,e.xy),vec3(e.zw,f.x),f.yzw);}`;

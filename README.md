@@ -22,6 +22,10 @@ You choose when you start, and you can switch any time from the menu.
 - Hit something hard and you'll fly, lose your gear and break a few bones. An x-ray shows you which ones, and ski patrol comes to get you with the sled. You can always press X to get straight back on your feet.
 - Take any snowmobile or rescue sled you find, even if somebody's using it. Parked snowcats are fair game too.
 - Press F to roll up into a giant snowball that picks up everyone in its way.
+- Stop next to someone and press Q to start an argument. You can say sorry, or keep going until they snap.
+- Press G to steal their skis, board or poles. You'll carry everything on your back, and they'll run after you to get it back.
+- Press Q further away to throw a snowball. Some people throw one back.
+- Annoy enough people and they'll form a mob and chase you down the mountain. Outrun them, get on a lift, or stop and say sorry. If they catch you, they'll take their gear back, roll you into a giant snowball and push you down the hill.
 - Cause enough trouble and patrol comes after you, first on skis, then on snowmobiles, then in a helicopter. Lose them, or lose your lift pass.
 
 If you'd like the chaos without the gore, turn off "Blood and broken bones" in Settings.
@@ -31,6 +35,10 @@ If you'd like the chaos without the gore, turn off "Blood and broken bones" in S
 | Become a snowball | Find out what you broke |
 | --- | --- |
 | ![A giant snowball with skiers and snowboarders stuck in it](docs/pictures/snowball.jpg) | ![An x-ray of a skier in mid-crash, with seven breaks circled](docs/pictures/x-ray.jpg) |
+
+| Start an argument | Get chased by a mob |
+| --- | --- |
+| ![Two skiers arguing on the slope, with speech bubbles over their heads](docs/pictures/argument.jpg) | ![An angry mob chasing a skier who's carrying stolen skis and snowboards](docs/pictures/mob.jpg) |
 
 ![Plowing through a lift line, with skiers and snowboards in the air](docs/pictures/pileup.jpg)
 
@@ -52,6 +60,8 @@ A computer with a real graphics card will give you the best picture. The game pi
 
 ## Controls
 
+You don't need to learn these. Get close to a lift, a person, a snowmobile or anything else you can use, and signs pop up showing what you can do and which key does it. You can click or tap the signs too.
+
 | Key | What it does |
 | --- | --- |
 | A and D, or left and right arrows | Steer |
@@ -59,10 +69,12 @@ A computer with a real graphics card will give you the best picture. The game pi
 | S or down arrow | Slow down |
 | Space | Jump, or get up after a fall |
 | Shift | Grab (in the air) |
-| E | Ride a lift, take a snowmobile, or say hi |
+| E | Ride a lift, take a snowmobile, or say hi (the first sign) |
 | F | Become a snowball (only in Go crazy) |
+| Q | Start an argument, or throw a snowball (only in Go crazy) |
+| G | Steal someone's gear (only in Go crazy) |
 | X | Get back on your feet, right where you are |
-| B | Safety bar |
+| B | Safety bar, or the second sign when there are two |
 | C | Change camera |
 | M | Trail map |
 | T | Find a way down |
