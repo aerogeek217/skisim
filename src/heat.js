@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { clamp, sstep } from './mountain.js';
 import { Chaser, dodge, PATROL } from './chaser.js';
-import { Vehicle } from './drive.js';
+import { Vehicle, grips } from './drive.js';
 import { Geo, Inst, K } from './kit.js';
 import { view } from './view.js';
 import { newPose, poseRide } from './crew.js';
@@ -24,7 +24,7 @@ class Rider {
   // straight into a tree
   crash(o) { const g = this.g, v = this.veh, p = v.p; if (o.T) g.knocks.trunk({ ...o.T, q: o.q }, o.q, -o.nx * o.q, -o.nz * o.q, p.y, 0); g.audio.sfx('th', { at: p, g: 1, r: .7 }); g.audio.sfx('cl', { at: p, g: .9, r: .6 }); g.chaos.knock({ id: this.id, x: p.x, y: p.y + .6, z: p.z, yaw: v.yaw, vx: v.v.x * .2, vz: v.v.z * .2, kind: 'patrol', look: this.look, board: 0 }, o.nx * o.q * .4, 3.4, o.nz * o.q * .4, 0); g.chaos.puff(p, v.v, 50, 1); const w = v; w.id = g.drive.n++; w.loose = 1; w.v.multiplyScalar(.2); g.drive.list.push(w); g.drive.trim(); this.lose(); this.wait = 14; }
   see() { const v = this.veh; if (v) this.g.chaos.see(this.id, v.p.x, v.p.y + .4, v.p.z, v.yaw, v.speed, 'patrol', this.look, 0, 0, 0, this); }
-  draw(dt, c) { const g = this.g, v = this.veh, D = Math.hypot(v.p.x - c.x, v.p.z - c.z); v.mess(dt, c, v.id); if (D > 500) return; g.mach.more.push({ k: 'sled', p: v.p, q: v.q, c: v.c }); g.mach.loud = Math.max(g.mach.loud, v.rev * clamp(1.05 - D / 100, 0, 1) * .8); const F = V(0, 0, -1).applyQuaternion(v.q), up = V(0, 1, 0).applyQuaternion(v.q), row = g.people.row(this.id, () => this.look); if (row) { const pl = g.pl.p, lk = V(pl.x - v.p.x, 0, pl.z - v.p.z).normalize(); if (lk.dot(F) < .2) lk.copy(F); lk.y = -.05; poseRide(this.pose, { p: V(0, .86, .32).applyQuaternion(v.q).add(v.p), f: F, up, gear: 'ski', swing: 0, look: lk, bar: false }); g.crew.draw(row, this.pose, D); } const bl = Math.sin(g.time * 12 + this.id * 2) > 0; g.glows.add(V(bl ? .16 : -.16, 1.02, -.62).applyQuaternion(v.q).add(v.p), .85, bl ? [2.6, .12, .08] : [.1, .3, 2.8]); }
+  draw(dt, c) { const g = this.g, v = this.veh, D = Math.hypot(v.p.x - c.x, v.p.z - c.z); v.mess(dt, c, v.id); if (D > 500) return; g.mach.more.push({ k: 'sled', p: v.p, q: v.q, c: v.c }); g.mach.loud = Math.max(g.mach.loud, v.rev * clamp(1.05 - D / 100, 0, 1) * .8); const F = V(0, 0, -1).applyQuaternion(v.q), up = V(0, 1, 0).applyQuaternion(v.q), row = g.people.row(this.id, () => this.look); if (row) { const pl = g.pl.p, lk = V(pl.x - v.p.x, 0, pl.z - v.p.z).normalize(); if (lk.dot(F) < .2) lk.copy(F); lk.y = -.05; poseRide(this.pose, { p: V(0, .86, .32).applyQuaternion(v.q).add(v.p), f: F, up, gear: 'ski', swing: 0, look: lk, bar: false }); grips(this.pose, v.q, v.p); g.crew.draw(row, this.pose, D); } const bl = Math.sin(g.time * 12 + this.id * 2) > 0; g.glows.add(V(bl ? .16 : -.16, 1.02, -.62).applyQuaternion(v.q).add(v.p), .85, bl ? [2.6, .12, .08] : [.1, .3, 2.8]); }
 }
 // ---- the helicopter ----
 const chopper = () => {

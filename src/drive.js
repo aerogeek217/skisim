@@ -12,6 +12,8 @@ export const SPEC = {
 // how heavy they are, and circles that cover the shape from above: [along the length, radius]
 const MASS = { sled: 1, cat: 16, tob: .25 }, HULL = { sled: [[-.6, .72], [.6, .72]], cat: [[-1.6, 2.5], [1.8, 2.5]], tob: [[0, .55]] };
 export const shell = (k, x, z, yaw, px, pz, r) => { let b = null, m = 0; for (const [a, h] of HULL[k]) { const cx = x - Math.sin(yaw) * a, cz = z + Math.cos(yaw) * a, dx = px - cx, dz = pz - cz, d = Math.hypot(dx, dz) || 1e-3, o = h + r - d; if (o > m) { m = o; b = [dx / d, dz / d, o]; } } return b; };
+// both hands on the handlebars
+export const grips = (s, q, p) => { for (let k = 0; k < 2; k++) s.hand[k].set(k ? .32 : -.32, 1.075, -.175).applyQuaternion(q).add(p); };
 const nm = V(), xa = V(), za = V(), mt4 = new THREE.Matrix4(), qr = new THREE.Quaternion(), fw = V();
 export class Vehicle {
   constructor(g, k, x, z, yaw, c = [1, 1, 1]) { this.g = g; this.k = k; this.S = SPEC[k]; this.p = V(x, g.m.height(x, z), z); this.v = V(); this.yaw = yaw; this.up = g.m.normal(x, z, V(), 1.6).clone(); this.c = c; this.q = new THREE.Quaternion(); this.lean = 0; this.air = false; this.vy = 0; this.lift = 0; this.rev = 0; this.trod = 0; this.face(); }
@@ -90,7 +92,7 @@ export class Drive {
   }
   pose(i, dt) {
     const pl = this.g.pl, v = this.on, S = v.S, s = pl.pose, up = V(0, 1, 0).applyQuaternion(v.q), F = V(0, 0, -1).applyQuaternion(v.q), X = V(1, 0, 0).applyQuaternion(v.q), lk = F.clone().addScaledVector(X, i.steer * .3); lk.y -= .05; pl.look.lerp(lk, 1 - Math.exp(-dt * 6)); const look = pl.look.clone(); if (i.lookYaw) look.applyAxisAngle(UP, -i.lookYaw); const hop = v.air ? .08 : 0, p = V(S.seat[0], S.seat[1] + hop, S.seat[2]).applyQuaternion(v.q).add(v.p).addScaledVector(X, pl.lean * .5);
-    if (v.k === 'sled') { poseRide(s, { p, f: F, up, gear: 'none', swing: 0, look, bar: false }); for (let k = 0; k < 2; k++) s.hand[k].set(k ? .32 : -.32, 1.075, -.175).applyQuaternion(v.q).add(v.p); } else { poseSit(s, { p, f: F, up, gear: 'none', swing: 0, look, bar: v.k === 'tob' }); s.poles = false; for (let k = 0; k < 2; k++) { const sd = k ? 1 : -1; if (v.k === 'tob') { s.ft[k].p.copy(p).addScaledVector(F, .86).addScaledVector(X, sd * .13).addScaledVector(up, -.16); s.hand[k].copy(p).addScaledVector(X, sd * .30).addScaledVector(F, .06).addScaledVector(up, v.air ? .62 : -.02); } else s.hand[k].copy(p).addScaledVector(F, .46).addScaledVector(X, sd * .17).addScaledVector(up, .34); } }
+    if (v.k === 'sled') { poseRide(s, { p, f: F, up, gear: 'none', swing: 0, look, bar: false }); grips(s, v.q, v.p); } else { poseSit(s, { p, f: F, up, gear: 'none', swing: 0, look, bar: v.k === 'tob' }); s.poles = false; for (let k = 0; k < 2; k++) { const sd = k ? 1 : -1; if (v.k === 'tob') { s.ft[k].p.copy(p).addScaledVector(F, .86).addScaledVector(X, sd * .13).addScaledVector(up, -.16); s.hand[k].copy(p).addScaledVector(X, sd * .30).addScaledVector(F, .06).addScaledVector(up, v.air ? .62 : -.02); } else s.hand[k].copy(p).addScaledVector(F, .46).addScaledVector(X, sd * .17).addScaledVector(up, .34); } }
     if (this.g.crash.cast > 0 && v.k === 'tob') pl.plaster(s, {}); }
   // ---- every frame ----
   update(dt, cam) {
