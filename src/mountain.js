@@ -191,3 +191,6 @@ export class Mountain {
 }
 export function toHalf(f) { const o = new Uint16Array(f.length); for (let i = 0; i < f.length; i++) o[i] = THREE.DataUtils.toHalfFloat(f[i]); return o; }
 export { clamp, sstep };
+
+// "a" or "an", whichever the word needs
+export const an = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;

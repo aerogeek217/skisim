@@ -1,6 +1,6 @@
 // Snowmobiles, snowcats and ski patrol's sled, and what happens once you've helped yourself to one.
 import * as THREE from 'three';
-import { clamp, sstep } from './mountain.js';
+import { clamp, sstep, an } from './mountain.js';
 import { newPose, poseRide, poseSit } from './crew.js';
 import { wall } from './doll.js';
 import { Vehicle, SPEC, MASS, HULL, shell, grips, V, UP, G, R, damp } from './vehicle.js';
@@ -41,7 +41,7 @@ export class Drive {
     else if (o.sled) v = this.free(o.sled);
     else if (o.tob) { const a = o.tob; v = new Vehicle(g, 'tob', a.tx, a.tz, a.tyaw ?? pl.yaw); v.id = this.n++; this.list.push(v); a.gone_ = 120; a.tx = undefined; a.rest = Math.max(a.rest || 0, 4); }
     else if (o.rider) { const r = o.rider; v = r.veh; v.id = this.n++; this.list.push(v); r.lose(); r.wait = 12; this.off(r.id, v.p.x, v.p.z, v.yaw, v.speed, r.look); }
-    this.mount(v); this.trim(); if (v.kit) { g.audio.sfx('cl', { g: .5 }); v.took(); return; } if (v.live) { v.lost = 0; v.to = null; v.home = null; if (v.k === 'eagle') { v.go = 1.1; if (!v.used) g.note('Rode a golden eagle'); g.audio.creature('eagle', .8, 0); const K = g.input, k = K.kind; if (!v.used) g.emit('say', k === 'touch' ? 'Push up to climb, pull down to dive.' : `Hold ${K.label('go')} to climb and ${K.label('brake')} to dive.`); } v.used = 1; return; } g.audio.sfx('cl', { g: .5 }); g.audio.sfx('th', { g: .4, r: .8 }); const owned = o.veh && v.used; g.note(`Borrowed a ${v.S.n}`); if (!owned) g.heat?.add(o.veh ? (v.k === 'cat' ? 12 : 7) : 16, 'steal', v.k); v.used = 1;
+    this.mount(v); this.trim(); if (v.kit) { g.audio.sfx('cl', { g: .5 }); v.took(); return; } if (v.live) { v.lost = 0; v.to = null; v.home = null; if (v.k === 'eagle') { v.go = 1.1; if (!v.used) g.note('Rode a golden eagle'); g.audio.creature('eagle', .8, 0); const K = g.input, k = K.kind; if (!v.used) g.emit('say', k === 'touch' ? 'Push up to climb, pull down to dive.' : `Hold ${K.label('go')} to climb and ${K.label('brake')} to dive.`); } v.used = 1; return; } g.audio.sfx('cl', { g: .5 }); g.audio.sfx('th', { g: .4, r: .8 }); const owned = o.veh && v.used; g.note(`Borrowed ${an(v.S.n)}`); if (!owned) g.heat?.add(o.veh ? (v.k === 'cat' ? 12 : 7) : 16, 'steal', v.k); v.used = 1;
   }
   trim() { const p = this.g.pl.p; for (;;) { let j = -1, d = 0, n = 0; this.list.forEach((o, i) => { if (o === this.on || o.home) return; n++; const e = Math.hypot(o.p.x - p.x, o.p.z - p.z); if (e > d) { d = e; j = i; } }); if (n <= 8) return; this.list.splice(j, 1); } }
   mount(v) { const pl = this.g.pl; pl.grind = null; this.on = v; pl.fallT = pl.upT = 0; pl.mount = (dt, i) => this.ride(dt, i); pl.view = v.S.view; pl.rise_ = v.S.rise; pl.dip = 0; pl.wide = v.S.wide; pl.sit = v.k; v.v.x += pl.v.x * .2; v.v.z += pl.v.z * .2; this.t = 0; for (const k of ['sL', 'sR', 'b']) this.g.tracks.lift(k); }
@@ -56,7 +56,7 @@ export class Drive {
   }
   ride(dt, i) {
     const g = this.g, pl = g.pl, v = this.on; if (!v) { pl.mount = null; return; } this.t += dt; if (v.control && !(i = v.control(dt, i))) { pl.mount = null; return; } const o = v.step(dt, i), S = v.S; pl.ev.length = 0; pl.p.copy(v.p); pl.v.set(v.v.x, v.air ? v.vy : 0, v.v.z); pl.yaw = v.yaw; pl.speed = v.speed; pl.air = v.air; pl.airT = v.airT || 0; pl.n.copy(v.up); pl.surf(); pl.breath += dt; pl.slip = 0; pl.spray = 0; pl.lean = v.lean; pl.shake *= Math.exp(-dt * 3.4); pl.pitch = 0; this.pose(i, dt);
-    if (!o) return; const land = o.vn || 0; if (land > 2.5) { g.cams.kick(Math.min(.5, land * .04)); g.audio.sfx('sn', { g: clamp(land * .09, .2, .9) }); g.audio.sfx('th', { g: clamp(land * .07, .1, .8), r: .8 }); g.input.rumble(clamp(land * .06, 0, 1), 140); if (v.airT > 1.1 && !v.live && !v.kit) { g.note(`Jumped a ${S.n}`); } }
+    if (!o) return; const land = o.vn || 0; if (land > 2.5) { g.cams.kick(Math.min(.5, land * .04)); g.audio.sfx('sn', { g: clamp(land * .09, .2, .9) }); g.audio.sfx('th', { g: clamp(land * .07, .1, .8), r: .8 }); g.input.rumble(clamp(land * .06, 0, 1), 140); if (v.airT > 1.1 && !v.live && !v.kit) { g.note(`Jumped ${an(S.n)}`); } }
     if (o.q > .8) { g.cams.kick(clamp(o.q * .05, .05, .6)); g.audio.sfx('th', { g: clamp(o.q * .1, .15, 1), r: .7 }); if (o.q > 2.5 && !v.live) g.audio.sfx('cl', { g: clamp(o.q * .06, .1, .7), r: .6 }); if (o.T && o.q > 2) g.knocks.trunk({ ...o.T, q: o.q }, o.q, -o.nx * o.q, -o.nz * o.q, v.p.y, 1); }
     const q = Math.max(o.q, land > 14.5 && v.k !== 'cat' ? land * .7 : 0); if (q > S.crash) { this.release(); v.v.multiplyScalar(.25); pl.p.y += .7; pl.smash(q, o.nx, o.nz, v.k, null); }
   }

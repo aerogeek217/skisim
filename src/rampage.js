@@ -1,5 +1,5 @@
 // When anything goes, the creatures don't stay in the woods. Every so often one comes charging out onto the trail and goes after people.
-import { clamp } from './mountain.js';
+import { clamp, an } from './mountain.js';
 import { kin } from './legends.js';
 import { outOfWalls } from './chaser.js';
 import { core } from './trees.js';
@@ -29,7 +29,7 @@ export class Rampage {
   calm(a) { a.mad = null; a.arm = a.rear = a.wave = 0; if (a.up < 1) a.up = 1; a.st = 'leave'; a.tm = 9; a.age = 60; if (a.k === 'abom') a.st = 'watch'; const p = this.g.pl.p; a.want = Math.atan2(a.x - p.x, -(a.z - p.z)); }
   // who's it going after?
   hunt(a, M, d) {
-    const g = this.g, C = g.chaos, pl = g.pl; M.prey = null; const fair = !g.rides.on && !g.drive.on && !g.crash.on && !g.ball.on && !(pl.fallT > 0) && !g.heat.held && !g.mob.held && M.me < 1; if (fair && d < 60 && R() < (M.idle > 1.5 ? 1 : .4)) { M.prey = 'me'; if (!this.told.me) { this.told.me = 1; g.emit('say', `There’s a ${M.w.n} after you! Point your skis downhill.`); } return; }
+    const g = this.g, C = g.chaos, pl = g.pl; M.prey = null; const fair = !g.rides.on && !g.drive.on && !g.crash.on && !g.ball.on && !(pl.fallT > 0) && !g.heat.held && !g.mob.held && M.me < 1; if (fair && d < 60 && R() < (M.idle > 1.5 ? 1 : .4)) { M.prey = 'me'; if (!this.told.me) { this.told.me = 1; g.emit('say', `There’s ${an(M.w.n)} after you! Point your skis downhill.`); } return; }
     let b = null, bd = 48; for (let i = 0; i < (C.nT || C.nP); i++) { const t = C.T[i]; if (t.kid || C.out.has(t.id) || t.ref?.veh || M.last === t.id) continue; const e = Math.hypot(t.x - a.x, t.z - a.z) * (1 + Math.abs(turn(a, t)) * .25); if (e < bd) { bd = e; b = t; } } if (b) M.prey = b.id;
   }
   panic(a, r) { const C = this.g.chaos; C.alarm({ x: a.x, z: a.z }, -1); let n = 0; for (let i = 0; i < (C.nT || C.nP); i++) { const t = C.T[i], d = Math.hypot(t.x - a.x, t.z - a.z); if (d > r || C.out.has(t.id)) continue; if (n++ < 5) C.wait.push([C.t + .3 + R() * .8, () => C.voice(C.who(t.id), R() < .75 ? 's' : 'h', { at: { x: t.x, y: t.y + 1.5, z: t.z }, g: .9, far: 24 })]); if (n === 2 && R() < .8) C.wait.push([C.t + .7, () => this.g.mob.say({ id: t.id, x: t.x, y: t.y, z: t.z }, pick(SAY.BEAST[a.k] || SAY.BEAST.yeti), 0)]); } }
