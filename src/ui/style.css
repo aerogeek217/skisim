@@ -134,3 +134,6 @@ html:not(.rd) .tBar,html.rd .tJump,html.rd .tSlow{display:none}
 @media (prefers-reduced-motion:reduce){.pin.pop{animation:none}.heat.blink{animation:none;opacity:.55}}
 html:not(.cz) .tRoll,html.rd .tRoll{display:none}
 .tc.rd .heat{display:none}
+
+.inrp .card, .inrp .heat, .inrp .acc, .inrp .run, .inrp .say { opacity: 0 !important; }
+@media (min-aspect-ratio:1/1){.tc .acc{--u:calc(var(--uu)*.86);right:calc(var(--uu)*290)}}

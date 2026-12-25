@@ -9,6 +9,9 @@ export const SPEC = {
   cat: { n: 'snowcat', top: 11, acc: 5, brake: 9, turn: 1, grip: 14, r: 2.3, wide: 1.75, view: 7.5, rise: 2.4, seat: [-.42, 1.62, -1.25], roll: 2.6, soft: 2.2, crash: 99 },
   tob: { n: 'rescue sled', top: 34, acc: 0, brake: 6, turn: 1.5, grip: 2.4, r: .62, wide: .2, view: .9, rise: .1, seat: [0, .44, .35], roll: .22, soft: .8, crash: 6 },
 };
+// how heavy they are, and circles that cover the shape from above: [along the length, radius]
+const MASS = { sled: 1, cat: 16, tob: .25 }, HULL = { sled: [[-.6, .72], [.6, .72]], cat: [[-1.6, 2.5], [1.8, 2.5]], tob: [[0, .55]] };
+export const shell = (k, x, z, yaw, px, pz, r) => { let b = null, m = 0; for (const [a, h] of HULL[k]) { const cx = x - Math.sin(yaw) * a, cz = z + Math.cos(yaw) * a, dx = px - cx, dz = pz - cz, d = Math.hypot(dx, dz) || 1e-3, o = h + r - d; if (o > m) { m = o; b = [dx / d, dz / d, o]; } } return b; };
 const nm = V(), xa = V(), za = V(), mt4 = new THREE.Matrix4(), qr = new THREE.Quaternion(), fw = V();
 export class Vehicle {
   constructor(g, k, x, z, yaw, c = [1, 1, 1]) { this.g = g; this.k = k; this.S = SPEC[k]; this.p = V(x, g.m.height(x, z), z); this.v = V(); this.yaw = yaw; this.up = g.m.normal(x, z, V(), 1.6).clone(); this.c = c; this.q = new THREE.Quaternion(); this.lean = 0; this.air = false; this.vy = 0; this.lift = 0; this.rev = 0; this.trod = 0; this.face(); }
@@ -31,7 +34,8 @@ export class Vehicle {
   bang() {
     const { S, g, p, v } = this; let out = null; const hit = (nx, nz, T) => { const vn = -(v.x * nx + v.z * nz); if (vn > 0) { v.x += nx * vn * 1.2; v.z += nz * vn * 1.2; if (!out || vn > out.q) out = { q: vn, nx, nz, T }; } };
     g.w.forest.around(p.x, p.z, S.r + 1, (x, z, h, k, c, i) => { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz) || 1e-3, r = .16 + h * .012 + S.r * .72; if (d >= r) return; const T = { x, z, h, c, i }; if (h < (this.k === 'cat' ? 5.5 : 3)) { if (this.speed > 2) g.knocks.trunk({ ...T, q: 3 }, 3, v.x, v.z, p.y, 0); v.multiplyScalar(.985); return; } p.x = x + dx / d * r; p.z = z + dz / d * r; hit(dx / d, dz / d, T); });
-    const C = g.cells.get(Math.floor(p.x / 64) + ',' + Math.floor(p.z / 64)); if (C) for (const s of C) { if (s.r) { const dx = p.x - s.x, dz = p.z - s.z, d = Math.hypot(dx, dz) || 1e-3, r = s.r + S.r * .72; if (d < r) { p.x = s.x + dx / d * r; p.z = s.z + dz / d * r; hit(dx / d, dz / d); } } else { const w = wall(s, p.x, p.z, S.r); if (w) { const nx = w[2] - p.x, nz = w[3] - p.z, d = Math.hypot(nx, nz) || 1; p.x = w[2]; p.z = w[3]; hit(nx / d, nz / d); } } } return out;
+    const C = g.cells.get(Math.floor(p.x / 64) + ',' + Math.floor(p.z / 64)); if (C) for (const s of C) { if (s.r) { const dx = p.x - s.x, dz = p.z - s.z, d = Math.hypot(dx, dz) || 1e-3, r = s.r + S.r * .72; if (d < r) { p.x = s.x + dx / d * r; p.z = s.z + dz / d * r; hit(dx / d, dz / d); } } else { const w = wall(s, p.x, p.z, S.r); if (w) { const nx = w[2] - p.x, nz = w[3] - p.z, d = Math.hypot(nx, nz) || 1; p.x = w[2]; p.z = w[3]; hit(nx / d, nz / d); } } }
+    g.drive?.meet(this, (q, nx, nz) => { if (!out || q > out.q) out = { q, nx, nz }; }); return out;
   }
   // tracks, flying snow and noise
   mess(dt, cam, id) {
@@ -47,15 +51,27 @@ export class Drive {
     lifts.forEach((l, j) => { park('sled', l.load0.x, l.load0.z, l.u0, 10); const t = l.at(l.len); park('sled', t[0] + l.u1[0] * 14, t[1] + l.u1[1] * 14, l.u1, 9); if (j % 3 === 0) park('cat', l.load0.x, l.load0.z, l.u0, 17); if (j % 4 === 1) park('cat', t[0] + l.u1[0] * 18, t[1] + l.u1[1] * 18, l.u1, 15); });
   }
   room(x, z, r) { const g = this.g; let ok = 1; g.w.forest.around(x, z, r + 1.5, () => { ok = 0; }); if (!ok || this.list.some(o => Math.hypot(o.p.x - x, o.p.z - z) < 6)) return 0; const n = g.m.normal(x, z, nm, 2); if (n.y < .93) return 0; const C = g.cells.get(Math.floor(x / 64) + ',' + Math.floor(z / 64)); if (C) for (const s of C) if (s.r ? Math.hypot(s.x - x, s.z - z) < s.r + r : wall(s, x, z, r)) return 0; return 1; }
+  // two of them running into each other
+  meet(v, rec) {
+    const g = this.g, touch = (k, x, y, z, yaw, vx, vz, o, big) => { if (Math.abs(x - v.p.x) > 9 || Math.abs(z - v.p.z) > 9 || Math.abs(y - v.p.y) > (k === 'cat' ? 2.6 : 1.3)) return; let b = null; for (const [a, h] of HULL[v.k]) { const c = shell(k, x, z, yaw, v.p.x - Math.sin(v.yaw) * a, v.p.z + Math.cos(v.yaw) * a, h); if (c && (!b || c[2] > b[2])) b = c; } if (!b) return; const [nx, nz, d] = b, M = big ? 1e4 : MASS[k], m = MASS[v.k], s = M / (M + m), vn = -((v.v.x - vx) * nx + (v.v.z - vz) * nz); v.p.x += nx * d * s; v.p.z += nz * d * s; if (vn > 0) { v.v.x += nx * vn * 1.3 * s; v.v.z += nz * vn * 1.3 * s; if (vn * s > .5) rec(vn * s, nx, nz); } if (o) o(Math.max(0, vn), nx, nz, d * (1 - s), 1 - s); };
+    const shove = o => (vn, nx, nz, d, s) => { o.p.x -= nx * d; o.p.z -= nz * d; o.v.x -= nx * vn * 1.3 * s; o.v.z -= nz * vn * 1.3 * s; if (vn > .4 && s > .02) { if (vn > 2) o.yaw += (R() - .5) * vn * .05 * s; if (o !== this.on && !o.rider) { o.loose = 1; o.t = 0; } } };
+    for (const o of this.list) if (o !== v) touch(o.k, o.p.x, o.p.y, o.p.z, o.yaw, o.v.x, o.v.z, shove(o));
+    for (const a of g.heat?.riders || []) if (a.on && a.veh && a.veh !== v) { const o = a.veh, S = shove(o); let hard = null; touch('sled', o.p.x, o.p.y, o.p.z, o.yaw, o.v.x, o.v.z, (vn, nx, nz, d, s) => { o.rider = 1; S(vn, nx, nz, d, s); o.rider = 0; if (vn * s > 6.5 && v === this.on) hard = { q: vn * s, nx: -nx, nz: -nz }; }); if (hard) a.crash(hard); }
+    for (const a of g.mach.cats) if (a.on) touch('cat', a.x, a.y, a.z, a.yaw, 0, 0, null, 1);
+    for (const a of g.mach.sleds) if (!(a.gone > 0) && a.x !== undefined) { let hard = 0; touch('sled', a.x, a.y ?? v.p.y, a.z, a.yaw, Math.sin(a.yaw) * a.v, -Math.cos(a.yaw) * a.v, vn => { hard = vn; }, 1); if (hard > 4 && g.crazy) { const o = this.free(a); o.v.set(v.v.x * .5, 0, v.v.z * .5); o.loose = 1; if (v === this.on) g.heat?.add(8, 'hit'); } }
+  }
+  // the driver of a passing snowmobile lands in the snow
+  off(id, x, z, yaw, sp, look) { const g = this.g, pl = g.pl, y = g.m.height(x, z), rx = Math.cos(yaw), rz = Math.sin(yaw), s = (pl.p.x - x) * rx + (pl.p.z - z) * rz > 0 ? -1 : 1; g.chaos.knock({ id, x, y: y + .5, z, yaw, vx: Math.sin(yaw) * sp, vz: -Math.cos(yaw) * sp, kind: 'patrol', look, board: 0 }, rx * s * 3.6, 2.8, rz * s * 3.6, 3); }
+  free(a) { const v = new Vehicle(this.g, 'sled', a.x, a.z, a.yaw, a.c); v.id = this.n++; this.list.push(v); a.gone = 70; this.off(a.id, a.x, a.z, a.yaw, a.v, { jacket: a.c[0] > .3 ? '#b3201c' : '#2f6a58', accent: '#17191d', pants: '#17191d', helmet: '#1d1f23', gear: '#333', lens: .3, cross: a.c[0] > .3 }); return v; }
   // ---- help yourself ----
   near(p) {
     const g = this.g; if (!g.crazy || this.on || g.pl.air) return null; let b = null, bd = 1e9; const see = (o, k, x, z, reach, t) => { const d = Math.hypot(x - p.x, z - p.z); if (d < reach && d < bd) { bd = d; b = { k: 'steal', o, v: k, t }; } }; for (const o of this.list) see({ veh: o }, o.k, o.p.x, o.p.z, o.S.r + 2.2, `Take the ${o.S.n}`); for (const a of g.mach.sleds) if (!(a.gone > 0) && a.x !== undefined) see({ sled: a }, 'sled', a.x, a.z, 3.6, 'Steal the snowmobile'); for (const a of g.people.sleds || []) if (a.tx !== undefined) see({ tob: a }, 'tob', a.tx, a.tz, 3.2, 'Steal patrol’s sled'); for (const c of g.heat?.riders || []) if (c.on && !c.hit && c.veh) see({ rider: c }, 'sled', c.veh.p.x, c.veh.p.z, 3.4, 'Steal the snowmobile'); return b;
   }
   take(c) {
-    const g = this.g, o = c.o, pl = g.pl; let v = o.veh; const off = (id, x, z, yaw, sp, look) => { const y = g.m.height(x, z), rx = Math.cos(yaw), rz = Math.sin(yaw), s = (pl.p.x - x) * rx + (pl.p.z - z) * rz > 0 ? -1 : 1; g.chaos.knock({ id, x, y: y + .5, z, yaw, vx: Math.sin(yaw) * sp, vz: -Math.cos(yaw) * sp, kind: 'patrol', look, board: 0 }, rx * s * 3.6, 2.8, rz * s * 3.6, 3); };
-    if (o.sled) { const a = o.sled; v = new Vehicle(g, 'sled', a.x, a.z, a.yaw, a.c); v.id = this.n++; this.list.push(v); a.gone = 70; off(a.id, a.x, a.z, a.yaw, a.v, { jacket: a.c[0] > .3 ? '#b3201c' : '#2f6a58', accent: '#17191d', pants: '#17191d', helmet: '#1d1f23', gear: '#333', lens: .3, cross: a.c[0] > .3 }); }
+    const g = this.g, o = c.o, pl = g.pl; let v = o.veh;
+    if (o.sled) v = this.free(o.sled);
     else if (o.tob) { const a = o.tob; v = new Vehicle(g, 'tob', a.tx, a.tz, a.tyaw ?? pl.yaw); v.id = this.n++; this.list.push(v); a.gone_ = 120; a.tx = undefined; a.rest = Math.max(a.rest || 0, 4); }
-    else if (o.rider) { const r = o.rider; v = r.veh; v.id = this.n++; this.list.push(v); r.lose(); r.wait = 12; off(r.id, v.p.x, v.p.z, v.yaw, v.speed, r.look); }
+    else if (o.rider) { const r = o.rider; v = r.veh; v.id = this.n++; this.list.push(v); r.lose(); r.wait = 12; this.off(r.id, v.p.x, v.p.z, v.yaw, v.speed, r.look); }
     this.mount(v); this.trim(); g.audio.sfx('cl', { g: .5 }); g.audio.sfx('th', { g: .4, r: .8 }); const owned = o.veh && v.used; g.note(`Borrowed a ${v.S.n}`); if (!owned) g.heat?.add(o.veh ? (v.k === 'cat' ? 12 : 7) : 16, 'steal', v.k); v.used = 1;
   }
   trim() { const p = this.g.pl.p; for (;;) { let j = -1, d = 0, n = 0; this.list.forEach((o, i) => { if (o === this.on || o.home) return; n++; const e = Math.hypot(o.p.x - p.x, o.p.z - p.z); if (e > d) { d = e; j = i; } }); if (n <= 8) return; this.list.splice(j, 1); } }
@@ -84,7 +100,7 @@ export class Drive {
       if (dt > 0 && (on || v.loose)) v.mess(dt, c, v.id); if (D < (v.k === 'cat' ? 1600 : 650) && !(on && g.rp)) M.more.push({ k: v.k, p: v.p, q: v.q, c: v.k === 'sled' ? v.c : null }); const loud = v.S.acc && (on || v.loose) ? v.rev * clamp(1.15 - D / 120, 0, 1) : 0; if (v.k === 'cat') M.loudCat = Math.max(M.loudCat, loud); else M.loud = Math.max(M.loud, loud);
       if (on && dt > 0 && v.speed > 2) this.crowd(dt, v); if (g.sun() < .05 && D < 900 && (on || v.loose)) { if (v.k === 'sled') { const h = V(0, .56, -1.2).applyQuaternion(v.q).add(v.p); g.glows.add(h, .7, [1.8, 1.7, 1.4]); M.beam = { p: V(0, 1, -9).applyQuaternion(v.q).add(v.p), r: 20, c: [3.2, 3, 2.5], D: 0 }; } else if (v.k === 'cat') { for (const s of [-1, 1]) g.glows.add(V(s * .5, 2.93, -1.8).applyQuaternion(v.q).add(v.p), .55, [1.5, 1.36, 1.1]); M.beam = { p: V(0, 3, -9).applyQuaternion(v.q).add(v.p), r: 34, c: [5, 4.6, 3.8], D: 0 }; } }
       // skiing into a parked one
-      if (!on && !this.on && dt > 0 && !g.rides.on && !pl.fallT && Math.abs(v.p.y - pl.p.y) < 1.4) { const dx = pl.p.x - v.p.x, dz = pl.p.z - v.p.z, d = Math.hypot(dx, dz) || .01, r = v.S.r * .8 + .3; if (d < r) { const nx = dx / d, nz = dz / d, vn = -(pl.v.x * nx + pl.v.z * nz); pl.p.x = v.p.x + nx * r; pl.p.z = v.p.z + nz * r; if (vn > 0) { pl.v.x += nx * vn * 1.1; pl.v.z += nz * vn * 1.1; if (g.crazy && vn > 5.4) { g.smash(vn, nx, nz, 'parked'); } else if (vn > 1) g.plEvent('bump', vn); } } }
+      if (!on && !this.on && dt > 0 && !g.rides.on && !pl.fallT && Math.abs(v.p.y - pl.p.y) < (v.k === 'cat' ? 2.2 : 1.1)) { const b = Math.hypot(v.p.x - pl.p.x, v.p.z - pl.p.z) < 6 && shell(v.k, v.p.x, v.p.z, v.yaw, pl.p.x, pl.p.z, .3); if (b) { const [nx, nz, d] = b, vn = -((pl.v.x - v.v.x) * nx + (pl.v.z - v.v.z) * nz); pl.p.x += nx * d; pl.p.z += nz * d; if (vn > 0) { pl.v.x += nx * vn * 1.1; pl.v.z += nz * vn * 1.1; if (g.crazy && vn > 5.4) { g.smash(vn, nx, nz, 'parked'); } else if (vn > 1) g.plEvent('bump', vn); } } }
     }
   }
   // mowing people down with it
