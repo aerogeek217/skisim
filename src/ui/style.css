@@ -36,6 +36,8 @@
 .prompt{left:50%;bottom:calc(var(--u)*34);transform:translateX(-50%);display:flex;align-items:center}
 .prompt .pr{display:flex}
 .prompt .kc{position:absolute;left:calc(var(--u)*12);top:50%;transform:translateY(-50%)}
+.later{left:50%;top:42%;transform:translate(-50%,-50%)}
+.later.hide{transform:translate(-50%,-50%) scale(.96)}
 .run{left:calc(var(--u)*30);top:calc(var(--u)*26);transform-origin:50% -20%}
 .run.hide{transform:rotate(-4deg) translateY(calc(var(--u)*-90))}
 .say{left:50%;bottom:max(calc(var(--u)*110),var(--pt,0px));transform:translateX(-50%) rotate(-.8deg)}
@@ -163,6 +165,10 @@ html:not(.cz) .tRoll,html.rd .tRoll{display:none}
 .bub.me::after{background:#f3edda;clip-path:polygon(0 0,100% 0,62% 100%)}
 .splats{position:absolute;inset:0}
 .splats i{position:absolute;margin:-8vh;transform:rotate(var(--r));background:center/contain no-repeat}
+.brawl{right:calc(var(--u)*26);top:calc(var(--u)*118);transform:rotate(-1deg)}
+.brawl.hide{transform:translateX(calc(var(--u)*40)) rotate(2deg)}
+.tc .brawl{top:calc(var(--u)*26);right:auto;left:50%;transform:translateX(-50%) rotate(-1deg)}
+.inrp .brawl{opacity:0!important}
 .mob{right:calc(var(--u)*26);top:calc(var(--u)*118);transform:rotate(-1.2deg)}
 .mob.hide{transform:translateX(calc(var(--u)*40)) rotate(2deg)}
 .tc .mob{top:calc(var(--u)*26);right:auto;left:50%;transform:translateX(-50%) rotate(-1deg)}

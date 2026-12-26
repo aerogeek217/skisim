@@ -49,10 +49,11 @@ You can change how easily you fall in Settings, under Realism. Each mode remembe
 - Take any snowmobile or rescue sled you find, even if somebody's using it. Parked snowcats are fair game too.
 - Press F to roll up into a giant snowball that picks up everyone in its way.
 - Stop next to someone and press Q to start an argument. You can say sorry, or keep going until they snap.
+- Or skip the talking and pick a fight. When somebody winds up, duck. Then shove them down the hill while they're off balance, or throw snow in their face.
 - Press G to steal their skis, board or poles. You'll carry everything on your back, and they'll run after you to get it back.
 - Press Q further away to throw a snowball. Some people throw one back.
 - Annoy enough people and they'll form a mob and chase you down the mountain. Outrun them, get on a lift, or stop and say sorry. If they catch you, they'll take their gear back, roll you into a giant snowball and push you down the hill.
-- Watch the trees. Every minute or so, a yeti, a grizzly bear or something stranger comes charging out onto the trail and chases whoever's there, and that might be you.
+- Watch the trees. Every minute or so, a yeti, a grizzly bear or something stranger comes charging out onto the trail and chases whoever's there, and that might be you. It roars before it jumps, so turn hard when you hear it. You can also outrun it, or throw it your lunch.
 - Sneak up on a yeti, an abominable snowman, a grizzly bear or the Hodag and throw a harness on it. It'll buck. Lean the way the signs tell you, hang on for a few seconds, and it's yours to ride.
 - Climb on a golden eagle at the top of a lift, take off, and drop what eagles drop on the people below.
 - Steal patrol's helicopter. You can drop explosive charges, or lower a hook and fly off with a few people hanging from it.
@@ -66,7 +67,7 @@ You can change how easily you fall in Settings, under Realism. Each mode remembe
 - Grab a snow gun and point it at the lift line. Anybody who stands there too long turns into a snowman.
 - Swap the marks on the trail signs, so the easy runs look hard and the hard ones look easy, and see who believes them.
 - Open the menu and look at the Wanted posters. Pick one and you're taken straight to whatever's on it.
-- Cause enough trouble and patrol comes after you, first on skis, then on snowmobiles, then in a helicopter. Lose them, or lose your lift pass.
+- Cause enough trouble and patrol comes after you, first on skis, then on snowmobiles, then in a helicopter. If they catch up, you can give yourself up or fight them off. Lose, and they take your lift pass.
 
 If you'd like the chaos without the gore, turn off "Blood and broken bones" in Settings.
 
@@ -87,6 +88,10 @@ If you'd like the chaos without the gore, turn off "Blood and broken bones" in S
 | Borrow the helicopter | Or the horse and sleigh |
 | --- | --- |
 | ![Patrol's red helicopter flying over the mountains](docs/pictures/helicopter.jpg) | ![A horse pulling a red sleigh across the snow while the driver throws a present](docs/pictures/sleigh.jpg) |
+
+| Fight off ski patrol | Get out of the bear's way |
+| --- | --- |
+| ![A skier with their fists up, surrounded by three ski patrollers, one of them about to swing](docs/pictures/fight.jpg) | ![A grizzly bear standing up and roaring at a skier on a groomed run](docs/pictures/bear.jpg) |
 
 | Start an avalanche | Then try not to get caught in it |
 | --- | --- |
@@ -150,7 +155,7 @@ You can change any of these in Settings. Game controllers and touch screens work
   - Granite Peak, Wisconsin: short, quick runs through bare maples.
   - Jackson Hole, Wyoming: steep and wild, with the red tram to the top.
   - Zermatt, Switzerland: long red runs, glaciers and the Matterhorn.
-- Gondolas, chairlifts, T-bars, magic carpets and big cable cars. You can ride every one of them.
+- Gondolas, chairlifts, T-bars, magic carpets and big cable cars. You can ride every one of them, or skip to the top if you're in a hurry.
 - Smooth groomed runs, half-groomed runs, bumps, and powder nobody has touched. Which runs are groomed is our best guess, not the resort's nightly report.
 - Snow that softens in the spring sun and freezes hard again when it gets cold.
 - Flat light on cloudy days, when it's hard to see the bumps. Gold goggles help.
