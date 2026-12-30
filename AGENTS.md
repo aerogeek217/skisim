@@ -7,7 +7,7 @@ This is a small project tracked in Project Hub under the key SKI. Its tickets, r
 ## Build and check
 
 - `npm install`, then `npm run build`. That writes `dist/skisim.html`, the file people play, so it's in git.
-- After changing a shader, run `npm run check`. It needs Playwright, which isn't in `package.json`.
+- After changing a shader, build first and then run `npm run check`, because it opens the built file. It needs Playwright, which isn't in `package.json`.
 
 ## Always
 
@@ -17,6 +17,6 @@ This is a small project tracked in Project Hub under the key SKI. Its tickets, r
 ## Never
 
 - Use more than 16 textures in a shader. Software drawing allows 32, so a test can pass while players see no ground.
-- Let anything from Go crazy show up in Just ski.
+- Let Go crazy's fights, theft, traps or charging creatures into Just ski. Rare, harmless creatures belong there.
 - Use the resorts' logos or trail map artwork, or the red cross emblem.
-- Delete `data/work`. It holds temporary files that git ignores.
+- Delete `data/work`, if it's there. It holds temporary files that git ignores.
