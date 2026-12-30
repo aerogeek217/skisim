@@ -17,6 +17,6 @@ This is a small project tracked in Project Hub under the key SKI. Its tickets, r
 ## Never
 
 - Use more than 16 textures in a shader. Software drawing allows 32, so a test can pass while players see no ground.
-- Let Go crazy's fights, theft, traps or charging creatures into Just ski. Rare, harmless creatures belong there.
+- Let anything from Go crazy into Just ski, such as fights or charging creatures. Rare, harmless creatures belong in both.
 - Use the resorts' logos or trail map artwork, or the red cross emblem.
 - Delete `data/work`, if it's there. It holds temporary files that git ignores.
