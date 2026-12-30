@@ -1,0 +1,5 @@
+g.opening=false; g.menu=null; const pl=g.pl, log=[]; for (const k of ['crash','talk','say']) g.on(k,t=>log.push(g.time.toFixed(1)+' '+k+' '+t)); g.on('xray',x=>log.push(g.time.toFixed(1)+' xray '+!!x)); g.on('report',x=>x&&log.push(g.time.toFixed(1)+' report'));
+g.set.mode='crazy'; g.set.gore=true; g.apply();
+const L0 = g.lifts.list.find(l => l.S && !/tram/.test(l.k.key)), mid=L0.at(L0.len*.5);
+const findTree=(x0,z0,R=160)=>{ let b=null,bd=1e9; g.w.forest.around(x0,z0,R,(x,z,h)=>{ if(h<7) return; const gx=g.m.coarse(x-6,z)-g.m.coarse(x+6,z), gz=g.m.coarse(x,z-6)-g.m.coarse(x,z+6), l=Math.hypot(gx,gz); if(l<1) return; const ux=gx/l,uz=gz/l; let clear=1; for(let s=2;s<13;s+=1) g.w.forest.around(x-ux*s,z-uz*s,1.6,(a,c)=>{ if(Math.hypot(a-x,c-z)>.5) clear=0; }); if(!clear) return; const d=Math.hypot(x-x0,z-z0); if(d<bd){bd=d;b={x,z,h,ux,uz};} }); return b; };
+const crash=(sp,x0=mid[0],z0=mid[1],R=300)=>{ const T=findTree(x0,z0,R); if(!T) return null; const a=Math.atan2(T.ux,-T.uz); pl.place(T.x-T.ux*11,T.z-T.uz*11,a); g.moved(); g.cams.cut(); let i=0; while(!g.crash.on&&i++<150){ pl.v.set(T.ux*sp,pl.v.y,T.uz*sp); pl.yaw=a; g.frame(1/60);} return T; };
