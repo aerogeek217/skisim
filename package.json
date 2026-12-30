@@ -2,7 +2,7 @@
   "name": "skisim",
   "version": "1.0.0",
   "private": true,
-  "description": "A relaxed skiing and snowboarding simulator set at Breckenridge, in one HTML file",
+  "description": "A relaxed skiing and snowboarding simulator with four real resorts, in one HTML file",
   "scripts": {
     "build": "node build.mjs",
     "check": "node tools/limits.cjs"
